@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessManagement", "MessManagement\MessManagement.csproj", "{04C15CF7-9BED-45BD-9DE9-195620BA0ACC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{04C15CF7-9BED-45BD-9DE9-195620BA0ACC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{04C15CF7-9BED-45BD-9DE9-195620BA0ACC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{04C15CF7-9BED-45BD-9DE9-195620BA0ACC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{04C15CF7-9BED-45BD-9DE9-195620BA0ACC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {AA20860B-A4C2-4F94-BD2F-45E435D8EF00}
+	EndGlobalSection
+EndGlobal
