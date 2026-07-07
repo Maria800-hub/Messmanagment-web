@@ -1,0 +1,1162 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "Settings - MessManagement Pro";
+    var userName = ViewData["UserName"] as string ?? "User";
+    var user = Model?.User as MessManagement.Models.User;
+    var member = Model?.Member as MessManagement.Models.Member;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --pito-primary: #3a86ff;
+            --pito-secondary: #8338ec;
+            --pito-accent: #ff006e;
+            --pito-light: #ffbe0b;
+            --pito-dark: #1a1a2e;
+            --pito-gray: #8d99ae;
+            --pito-success: #06d6a0;
+            --pito-warning: #ffd166;
+            --pito-danger: #ef476f;
+            --pito-light-bg: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .pito-card {
+            background: white;
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .pito-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            }
+
+        .pito-btn-primary {
+            background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+        }
+
+            .pito-btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(58, 134, 255, 0.4);
+                color: white;
+            }
+
+        .pito-btn-outline {
+            background: transparent;
+            border: 2px solid var(--pito-primary);
+            border-radius: 12px;
+            color: var(--pito-primary);
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .pito-btn-outline:hover {
+                background: var(--pito-primary);
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        .pito-btn-danger {
+            background: linear-gradient(135deg, var(--pito-danger) 0%, #d63031 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(239, 71, 111, 0.3);
+        }
+
+            .pito-btn-danger:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(239, 71, 111, 0.4);
+                color: white;
+            }
+
+        .setting-item {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--pito-primary);
+            color: var(--pito-dark);
+        }
+
+            .setting-item:hover {
+                background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+                transform: translateX(5px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--pito-primary);
+            background: rgba(58, 134, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            color: var(--pito-primary);
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            background: white;
+            border-radius: 0 0 16px 16px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+            border-top: none;
+            color: var(--pito-dark);
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid #e9ecef;
+        }
+
+            .nav-tabs .nav-link {
+                background: white;
+                border: 1px solid #e9ecef;
+                border-bottom: none;
+                color: var(--pito-gray);
+                margin-right: 10px;
+                border-radius: 12px 12px 0 0;
+                padding: 12px 24px;
+                transition: all 0.3s ease;
+                font-weight: 600;
+            }
+
+                .nav-tabs .nav-link:hover {
+                    background: rgba(58, 134, 255, 0.1);
+                    color: var(--pito-primary);
+                    border-color: var(--pito-primary);
+                }
+
+                .nav-tabs .nav-link.active {
+                    background: white;
+                    border-color: var(--pito-primary) #e9ecef transparent;
+                    color: var(--pito-primary) !important;
+                    font-weight: 700;
+                    position: relative;
+                }
+
+                    .nav-tabs .nav-link.active::after {
+                        content: '';
+                        position: absolute;
+                        bottom: -1px;
+                        left: 0;
+                        width: 100%;
+                        height: 2px;
+                        background: var(--pito-primary);
+                    }
+
+        .info-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--pito-gray);
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--pito-dark);
+        }
+
+        .form-control-custom {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            color: var(--pito-dark);
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+
+            .form-control-custom:focus {
+                border-color: var(--pito-primary);
+                box-shadow: 0 0 0 0.25rem rgba(58, 134, 255, 0.25);
+                background: white;
+                color: var(--pito-dark);
+            }
+
+        .form-check-input:checked {
+            background-color: var(--pito-primary);
+            border-color: var(--pito-primary);
+        }
+
+        .form-switch .form-check-input:focus {
+            box-shadow: 0 0 0 0.25rem rgba(58, 134, 255, 0.25);
+        }
+
+        .form-select-custom {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            color: var(--pito-dark);
+            padding: 10px 16px;
+            transition: all 0.3s ease;
+        }
+
+            .form-select-custom:focus {
+                border-color: var(--pito-primary);
+                box-shadow: 0 0 0 0.25rem rgba(58, 134, 255, 0.25);
+            }
+
+        .alert-pito {
+            border-radius: 12px;
+            border: none;
+            padding: 16px 20px;
+        }
+
+        .alert-success-pito {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1) 0%, rgba(6, 214, 160, 0.2) 100%);
+            border: 2px solid var(--pito-success);
+            color: #006d4d;
+        }
+
+        .alert-danger-pito {
+            background: linear-gradient(135deg, rgba(239, 71, 111, 0.1) 0%, rgba(239, 71, 111, 0.2) 100%);
+            border: 2px solid var(--pito-danger);
+            color: #b91d43;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .role-badge {
+            background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-success-pito alert-dismissible fade show alert-pito" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle me-3 fa-lg"></i>
+                            <div>
+                                <h6 class="mb-1">Success!</h6>
+                                <p class="mb-0">@TempData["SuccessMessage"]</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-danger-pito alert-dismissible fade show alert-pito" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-circle me-3 fa-lg"></i>
+                            <div>
+                                <h6 class="mb-1">Error!</h6>
+                                <p class="mb-0">@TempData["ErrorMessage"]</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Header -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-cog fa-2x" style="color: var(--pito-primary);"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="mb-1" style="font-weight: 700;">Account Settings</h1>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-user me-2"></i>Welcome back, <strong>@userName</strong> • Manage your account preferences
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a asp-controller="Home" asp-action="Index" class="pito-btn-outline">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Overview -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-4">
+                <div class="pito-card text-center h-100">
+                    <div class="profile-avatar mb-4">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h4 class="mb-2" style="color: var(--pito-dark);">@user?.FullName</h4>
+                    <p class="mb-2" style="color: var(--pito-gray);">@user?.Username</p>
+                    <div class="mb-4">
+                        <span class="role-badge">@user?.Role</span>
+                    </div>
+                    <button class="pito-btn-outline w-100 mb-2" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Print Profile
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-8 mb-4">
+                <div class="pito-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0" style="font-weight: 600; color: var(--pito-dark);">
+                            <i class="fas fa-user-circle me-2" style="color: var(--pito-primary);"></i>Account Information
+                        </h5>
+                        <button class="pito-btn-primary" data-bs-toggle="modal" data-bs-target="#profileModal">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </button>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="info-label">Full Name</div>
+                                <div class="info-value">@user?.FullName</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="info-label">Username</div>
+                                <div class="info-value">@user?.Username</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="info-label">Email Address</div>
+                                <div class="info-value" id="currentEmail">@(user?.Email ?? "Not provided")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="info-label">Phone Number</div>
+                                <div class="info-value" id="currentPhone">@(member?.Phone ?? "Not provided")</div>
+                            </div>
+                        </div>
+                        @if (member != null)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card">
+                                    <div class="info-label">Roll No</div>
+                                    <div class="info-value">@member.RollNo</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card">
+                                    <div class="info-label">Address</div>
+                                    <div class="info-value">@member.Address</div>
+                                </div>
+                            </div>
+                        }
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="info-label">Account Created</div>
+                                <div class="info-value">@(member?.JoinDate.ToString("dd-MMM-yyyy") ?? DateTime.Now.ToString("dd-MMM-yyyy"))</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="info-label">Last Login</div>
+                                <div class="info-value">@DateTime.Now.ToString("dd-MMM-yyyy HH:mm")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="row">
+            <div class="col-12">
+                <div class="pito-card">
+                    <ul class="nav nav-tabs" id="settingsTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="security-tab" data-bs-toggle="tab" data-bs-target="#security">
+                                <i class="fas fa-shield-alt me-2"></i>Security
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications">
+                                <i class="fas fa-bell me-2"></i>Notifications
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="preferences-tab" data-bs-toggle="tab" data-bs-target="#preferences">
+                                <i class="fas fa-sliders-h me-2"></i>Preferences
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="privacy-tab" data-bs-toggle="tab" data-bs-target="#privacy">
+                                <i class="fas fa-lock me-2"></i>Privacy
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="settingsTabContent">
+                        <!-- Security Tab -->
+                        <div class="tab-pane fade show active" id="security" role="tabpanel">
+                            <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">Security Settings</h5>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-key me-2" style="color: var(--pito-primary);"></i>Change Password
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Update your account password for enhanced security</p>
+                                    </div>
+                                    <button class="pito-btn-primary" data-bs-toggle="modal" data-bs-target="#passwordModal">
+                                        Change Password
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-mobile-alt me-2" style="color: var(--pito-primary);"></i>Two-Factor Authentication
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Add an extra layer of security to your account</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="2faSwitch" style="width: 3em; height: 1.5em;">
+                                        <label class="form-check-label" for="2faSwitch" style="color: var(--pito-gray);"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-history me-2" style="color: var(--pito-primary);"></i>Login History
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">View recent login activities and devices</p>
+                                    </div>
+                                    <button class="pito-btn-primary" onclick="viewLoginHistory()">
+                                        View History
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications Tab -->
+                        <div class="tab-pane fade" id="notifications" role="tabpanel">
+                            <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">Notification Preferences</h5>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-envelope me-2" style="color: var(--pito-primary);"></i>Email Notifications
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Receive emails for important updates and announcements</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="emailSwitch" checked style="width: 3em; height: 1.5em;">
+                                        <label class="form-check-label" for="emailSwitch" style="color: var(--pito-gray);"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-sms me-2" style="color: var(--pito-primary);"></i>SMS Notifications
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Get SMS alerts for bill reminders and updates</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="smsSwitch" style="width: 3em; height: 1.5em;">
+                                        <label class="form-check-label" for="smsSwitch" style="color: var(--pito-gray);"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-bell me-2" style="color: var(--pito-primary);"></i>Push Notifications
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">In-app notifications for real-time updates</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="pushSwitch" checked style="width: 3em; height: 1.5em;">
+                                        <label class="form-check-label" for="pushSwitch" style="color: var(--pito-gray);"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-calendar me-2" style="color: var(--pito-primary);"></i>Meal Reminders
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Get reminders before meal times</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="mealReminderSwitch" checked style="width: 3em; height: 1.5em;">
+                                        <label class="form-check-label" for="mealReminderSwitch" style="color: var(--pito-gray);"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preferences Tab -->
+                        <div class="tab-pane fade" id="preferences" role="tabpanel">
+                            <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">User Preferences</h5>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-palette me-2" style="color: var(--pito-primary);"></i>Theme
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Choose your preferred interface theme</p>
+                                    </div>
+                                    <select class="form-select form-select-custom w-auto" id="themeSelect">
+                                        <option>Light Theme</option>
+                                        <option selected>Dark Theme</option>
+                                        <option>Blue Theme</option>
+                                        <option>Green Theme</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-language me-2" style="color: var(--pito-primary);"></i>Language
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Select your preferred interface language</p>
+                                    </div>
+                                    <select class="form-select form-select-custom w-auto" id="languageSelect">
+                                        <option selected>English</option>
+                                        <option>Urdu</option>
+                                        <option>Arabic</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-clock me-2" style="color: var(--pito-primary);"></i>Time Zone
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Set your local time zone for accurate timing</p>
+                                    </div>
+                                    <select class="form-select form-select-custom w-auto" id="timezoneSelect">
+                                        <option selected>Pakistan Standard Time (UTC+5)</option>
+                                        <option>GMT +5:00</option>
+                                        <option>GMT +4:00</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Tab -->
+                        <div class="tab-pane fade" id="privacy" role="tabpanel">
+                            <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">Privacy Settings</h5>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-user-friends me-2" style="color: var(--pito-primary);"></i>Profile Visibility
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Control who can see your profile information</p>
+                                    </div>
+                                    <select class="form-select form-select-custom w-auto" id="privacySelect">
+                                        <option selected>Only Mess Members</option>
+                                        <option>Public</option>
+                                        <option>Only Admins</option>
+                                        <option>Private</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-chart-bar me-2" style="color: var(--pito-primary);"></i>Data Sharing
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Share anonymous usage data to improve our services</p>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="dataShareSwitch" style="width: 3em; height: 1.5em;">
+                                        <label class="form-check-label" for="dataShareSwitch" style="color: var(--pito-gray);"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-download me-2" style="color: var(--pito-primary);"></i>Download My Data
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Get a copy of all your personal data</p>
+                                    </div>
+                                    <button class="pito-btn-primary" onclick="downloadMyData()">
+                                        Download Data
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1" style="color: var(--pito-dark);">
+                                            <i class="fas fa-trash-alt me-2" style="color: var(--pito-danger);"></i>Delete Account
+                                        </h6>
+                                        <p class="mb-0" style="color: var(--pito-gray); font-size: 0.9rem;">Permanently delete your account and all data</p>
+                                    </div>
+                                    <button class="pito-btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                                        Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%); border-radius: 16px 16px 0 0; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="fas fa-edit fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0" style="font-weight: 600;">Edit Profile Information</h5>
+                            <small class="opacity-75">Update your personal details</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="profileForm" action="/Home/UpdateProfile" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body p-4">
+                        <input type="hidden" name="UserId" value="@user?.UserId">
+                        <input type="hidden" name="MemberId" value="@member?.MemberId">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-custom" name="FullName" value="@user?.FullName" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-custom" name="Username" value="@user?.Username" required>
+                            <div class="form-text" style="color: var(--pito-gray);">This will be your login username</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control form-control-custom" name="Email" value="@user?.Email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control form-control-custom" name="Phone" value="@member?.Phone" required>
+                        </div>
+
+                        @if (member != null)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="color: var(--pito-dark);">Roll No <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-custom" name="RollNo" value="@member.RollNo" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="color: var(--pito-dark);">Address</label>
+                                <textarea class="form-control form-control-custom" name="Address" rows="3" style="min-height: 100px;">@member.Address</textarea>
+                            </div>
+                        }
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                        <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="pito-btn-primary">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%); border-radius: 16px 16px 0 0; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="fas fa-key fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0" style="font-weight: 600;">Change Password</h5>
+                            <small class="opacity-75">Update your account password</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="passwordForm" action="/Home/ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Current Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control form-control-custom" name="CurrentPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">New Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control form-control-custom" name="NewPassword" required minlength="6">
+                            <div class="form-text" style="color: var(--pito-gray);">Minimum 6 characters with letters and numbers</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Confirm New Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control form-control-custom" name="ConfirmPassword" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                        <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="pito-btn-primary">
+                            Change Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-danger) 0%, #d63031 100%); border-radius: 16px 16px 0 0; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="fas fa-exclamation-triangle fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0" style="font-weight: 600;">Delete Account</h5>
+                            <small class="opacity-75">This action is permanent</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="deleteAccountForm" action="/Home/DeleteAccount" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body p-4">
+                        <div class="alert alert-danger-pito alert-pito mb-4">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-exclamation-circle me-3 mt-1 fa-lg"></i>
+                                <div>
+                                    <h6 class="mb-2">Warning: This action cannot be undone!</h6>
+                                    <p class="mb-0">All your data including meal records, bills, and account information will be permanently deleted from our servers.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Enter your password to confirm <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control form-control-custom" name="Password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: var(--pito-dark);">Reason for leaving (optional)</label>
+                            <textarea class="form-control form-control-custom" name="Reason" rows="3" style="min-height: 100px;" placeholder="Please tell us why you're leaving..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                        <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="pito-btn-danger">
+                            Delete My Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Handle profile form submission
+        $('#profileForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const form = $(this);
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+
+            submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Saving...');
+
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        // Update displayed values
+                        $('#currentEmail').text(form.find('[name="Email"]').val());
+                        $('#currentPhone').text(form.find('[name="Phone"]').val());
+
+                        $('#profileModal').modal('hide');
+                        showAlert('success', response.message || 'Profile updated successfully!');
+
+                        // Refresh page after 2 seconds to show updated data
+                        setTimeout(() => location.reload(), 2000);
+                    } else {
+                        showAlert('danger', response.message || 'Failed to update profile.');
+                    }
+                },
+                error: function(xhr) {
+                    showAlert('danger', 'Error updating profile. Please try again.');
+                },
+                complete: function() {
+                    submitBtn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+
+        // Handle password form submission
+        $('#passwordForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const form = $(this);
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+
+            if (form.find('[name="NewPassword"]').val() !== form.find('[name="ConfirmPassword"]').val()) {
+                showAlert('danger', 'New password and confirm password do not match.');
+                return;
+            }
+
+            submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Changing...');
+
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        $('#passwordModal').modal('hide');
+                        showAlert('success', response.message || 'Password changed successfully!');
+                        form[0].reset();
+                    } else {
+                        showAlert('danger', response.message || 'Failed to change password.');
+                    }
+                },
+                error: function(xhr) {
+                    showAlert('danger', 'Error changing password. Please try again.');
+                },
+                complete: function() {
+                    submitBtn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+
+        // Handle delete account form submission
+        $('#deleteAccountForm').on('submit', function(e) {
+            e.preventDefault();
+
+            if (!confirm('Are you absolutely sure? This action cannot be undone!')) {
+                return;
+            }
+
+            const form = $(this);
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+
+            submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Deleting...');
+
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        showAlert('success', response.message || 'Account deleted successfully!');
+                        setTimeout(() => {
+                            window.location.href = '/Account/Logout';
+                        }, 2000);
+                    } else {
+                        showAlert('danger', response.message || 'Failed to delete account.');
+                        submitBtn.prop('disabled', false).html(originalText);
+                    }
+                },
+                error: function(xhr) {
+                    showAlert('danger', 'Error deleting account. Please try again.');
+                    submitBtn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+
+        // Handle tab switching
+        const triggerTabList = [].slice.call(document.querySelectorAll('#settingsTab button'));
+        triggerTabList.forEach(function (triggerEl) {
+            const tabTrigger = new bootstrap.Tab(triggerEl);
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+
+        // Save preferences
+        $('#themeSelect, #languageSelect, #timezoneSelect, #privacySelect').on('change', function() {
+            const settingName = $(this).attr('id').replace('Select', '');
+            const value = $(this).val();
+
+            $.post('/Home/SavePreference', {
+                settingName: settingName,
+                value: value
+            }).done(function(response) {
+                if (response.success) {
+                    showToast('Preference saved successfully!', 'success');
+                }
+            });
+        });
+
+        // Save switch settings
+        $('.form-check-input').on('change', function() {
+            const settingName = $(this).attr('id').replace('Switch', '');
+            const value = $(this).is(':checked');
+
+            $.post('/Home/SavePreference', {
+                settingName: settingName,
+                value: value
+            }).done(function(response) {
+                if (response.success) {
+                    showToast('Setting updated!', 'success');
+                }
+            });
+        });
+
+        function viewLoginHistory() {
+            $.get('/Home/GetLoginHistory').done(function(response) {
+                if (response.success) {
+                    showLoginHistoryModal(response.data);
+                } else {
+                    showAlert('info', 'No login history available.');
+                }
+            });
+        }
+
+        function downloadMyData() {
+            $.post('/Home/DownloadMyData').done(function(response) {
+                if (response.success && response.downloadUrl) {
+                    window.location.href = response.downloadUrl;
+                } else {
+                    showAlert('info', 'Data export will be available shortly.');
+                }
+            });
+        }
+
+        function showLoginHistoryModal(data) {
+            let modalHtml = `
+                <div class="modal fade" id="loginHistoryModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                            <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%); border-radius: 16px 16px 0 0; color: white;">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-2">
+                                        <i class="fas fa-history fa-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="modal-title mb-0" style="font-weight: 600;">Login History</h5>
+                                        <small class="opacity-75">Recent login activities</small>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Date & Time</th>
+                                                <th>IP Address</th>
+                                                <th>Device</th>
+                                                <th>Location</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>`;
+
+            data.forEach(item => {
+                modalHtml += `
+                    <tr>
+                        <td>${item.dateTime}</td>
+                        <td>${item.ipAddress}</td>
+                        <td>${item.device}</td>
+                        <td>${item.location}</td>
+                        <td><span class="badge bg-success">Success</span></td>
+                    </tr>`;
+            });
+
+            modalHtml += `
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                                <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('loginHistoryModal'));
+            modal.show();
+
+            // Remove modal after closing
+            $('#loginHistoryModal').on('hidden.bs.modal', function() {
+                $(this).remove();
+            });
+        }
+
+        function showAlert(type, message) {
+            const bgColor = type === 'success' ? 'var(--pito-success)' : 'var(--pito-danger)';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const title = type === 'success' ? 'Success!' : 'Error!';
+
+            const alertHtml = `
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert ${type === 'success' ? 'alert-success-pito' : 'alert-danger-pito'} alert-dismissible fade show alert-pito" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="fas ${icon} me-3 fa-lg"></i>
+                                <div>
+                                    <h6 class="mb-1">${title}</h6>
+                                    <p class="mb-0">${message}</p>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    </div>
+                </div>`;
+
+            $('.container').prepend(alertHtml);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                $('.alert').alert('close');
+            }, 5000);
+        }
+
+        function showToast(message, type) {
+            const toastId = 'toast-' + Date.now();
+            const bgColor = type === 'success' ? 'var(--pito-success)' : 'var(--pito-danger)';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white" role="alert"
+                     style="background: ${bgColor}; border-radius: 12px; border: none;">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center">
+                            <i class="fas ${icon} me-3 fa-lg"></i>
+                            <div>
+                                <strong class="mb-1">${type === 'success' ? 'Success!' : 'Error!'}</strong>
+                                <div>${message}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            if (!$('#toastContainer').length) {
+                $('body').append('<div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>');
+            }
+            $('#toastContainer').append(toastHtml);
+
+            const toastEl = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 3000,
+                autohide: true
+            });
+            toast.show();
+
+            toastEl.addEventListener('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+
+        // Initialize page
+        $(document).ready(function() {
+            // Check for success message in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('success')) {
+                showAlert('success', 'Settings updated successfully!');
+            }
+
+            // Add hover effects to setting items
+            $('.setting-item').hover(
+                function() {
+                    $(this).css('transform', 'translateX(5px)');
+                },
+                function() {
+                    $(this).css('transform', 'translateX(0)');
+                }
+            );
+        });
+    </script>
+</body>
+</html>

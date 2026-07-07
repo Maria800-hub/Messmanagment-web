@@ -1,0 +1,619 @@
+﻿@model List<MessManagement.Models.PendingAttendanceViewModel>
+@{
+    ViewData["Title"] = "Pending Attendances";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --pito-primary: #3a86ff;
+            --pito-secondary: #8338ec;
+            --pito-accent: #ff006e;
+            --pito-light: #ffbe0b;
+            --pito-dark: #1a1a2e;
+            --pito-gray: #8d99ae;
+            --pito-success: #06d6a0;
+            --pito-warning: #ffd166;
+            --pito-danger: #ef476f;
+            --pito-light-bg: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .pito-card {
+            background: white;
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .pito-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            }
+
+        .pito-btn-primary {
+            background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+        }
+
+            .pito-btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(58, 134, 255, 0.4);
+                color: white;
+            }
+
+        .pito-btn-info {
+            background: linear-gradient(135deg, var(--pito-primary) 0%, #2a6fd9 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .pito-btn-info:hover {
+                transform: translateY(-2px);
+                color: white;
+                box-shadow: 0 6px 20px rgba(58, 134, 255, 0.3);
+            }
+
+        .pito-stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--pito-warning);
+        }
+
+            .pito-stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            }
+
+        .pito-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+            .pito-table thead {
+                background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+                color: white;
+            }
+
+            .pito-table tbody tr {
+                transition: all 0.2s ease;
+            }
+
+                .pito-table tbody tr:hover {
+                    background-color: rgba(58, 134, 255, 0.05);
+                }
+
+        .pending-badge {
+            background: linear-gradient(135deg, var(--pito-warning) 0%, #e6b800 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(255, 190, 11, 0.3);
+        }
+
+        .meal-type-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .time-badge {
+            background: rgba(58, 134, 255, 0.1);
+            color: var(--pito-primary);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .extra-item-badge {
+            background: rgba(141, 153, 174, 0.1);
+            color: var(--pito-dark);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            display: inline-block;
+        }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            color: rgba(6, 214, 160, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, var(--pito-success) 0%, #04b586 100%);
+            color: white;
+        }
+
+            .btn-approve:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(6, 214, 160, 0.3);
+            }
+
+        .btn-reject {
+            background: linear-gradient(135deg, var(--pito-danger) 0%, #d63031 100%);
+            color: white;
+        }
+
+            .btn-reject:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(239, 71, 111, 0.3);
+            }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: rgba(255, 209, 102, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-clock fa-2x" style="color: var(--pito-warning);"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="mb-1" style="font-weight: 700;">Pending Attendances</h1>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-exclamation-circle me-2"></i>Review and approve pending meal attendance requests
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <a href="@Url.Action("AllAttendances", "Attendance")" class="pito-btn-info me-3">
+                            <i class="fas fa-list me-2"></i>View All
+                        </a>
+                        <span class="pending-badge">@Model.Count Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pito-card">
+            @if (!Model.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="mb-3" style="color: var(--pito-dark);">All Caught Up!</h3>
+                    <p class="text-muted mb-4">There are no pending attendance requests to review.</p>
+                    <a href="@Url.Action("AllAttendances", "Attendance")" class="pito-btn-primary">
+                        <i class="fas fa-list me-2"></i>View All Attendances
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Statistics Cards -->
+                <div class="row mb-5">
+                    <div class="col-md-4 mb-3">
+                        <div class="pito-stat-card">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(255, 209, 102, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-sun fa-lg" style="color: var(--pito-warning);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Breakfast</h5>
+                            <h2 class="mb-0" style="color: var(--pito-warning); font-weight: 700;">@Model.Count(a => a.MealType == "Breakfast")</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">Pending approval</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="pito-stat-card" style="border-top-color: var(--pito-success);">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(6, 214, 160, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-cloud-sun fa-lg" style="color: var(--pito-success);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Lunch</h5>
+                            <h2 class="mb-0" style="color: var(--pito-success); font-weight: 700;">@Model.Count(a => a.MealType == "Lunch")</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">Pending approval</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="pito-stat-card" style="border-top-color: var(--pito-primary);">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(58, 134, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-moon fa-lg" style="color: var(--pito-primary);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Dinner</h5>
+                            <h2 class="mb-0" style="color: var(--pito-primary); font-weight: 700;">@Model.Count(a => a.MealType == "Dinner")</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">Pending approval</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Attendances Table -->
+                <div class="table-responsive pito-table">
+                    <table class="table table-hover mb-0" id="pendingTable">
+                        <thead>
+                            <tr>
+                                <th style="border-top-left-radius: 12px; width: 5%;">#</th>
+                                <th style="width: 20%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-user me-2"></i>
+                                        <span>Member Details</span>
+                                    </div>
+                                </th>
+                                <th style="width: 12%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-hamburger me-2"></i>
+                                        <span>Meal</span>
+                                    </div>
+                                </th>
+                                <th style="width: 12%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-calendar me-2"></i>
+                                        <span>Date</span>
+                                    </div>
+                                </th>
+                                <th style="width: 12%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clock me-2"></i>
+                                        <span>Time</span>
+                                    </div>
+                                </th>
+                                <th style="width: 12%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-history me-2"></i>
+                                        <span>Marked At</span>
+                                    </div>
+                                </th>
+                                <th style="width: 17%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-sticky-note me-2"></i>
+                                        <span>Additional Items</span>
+                                    </div>
+                                </th>
+                                <th style="border-top-right-radius: 12px; width: 10%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-cog me-2"></i>
+                                        <span>Actions</span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Count; i++)
+                            {
+                                var item = Model[i];
+                                <tr id="row-@item.AttendanceId">
+                                    <td class="fw-bold" style="color: var(--pito-dark);">@(i + 1)</td>
+                                    <td>
+                                        <div class="fw-bold" style="color: var(--pito-dark);">@item.MemberName</div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-id-card me-1"></i>Roll No: @item.RollNo
+                                        </small>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var mealIcon = item.MealIcon;
+                                            var mealColor = item.MealType == "Breakfast" ? "#ffbe0b" :
+                                            item.MealType == "Lunch" ? "#06d6a0" :
+                                            "#3a86ff";
+                                        }
+                                        <span class="meal-type-badge" style="background: rgba(@(mealColor == "#ffbe0b" ? "255, 190, 11" : mealColor == "#06d6a0" ? "6, 214, 160" : "58, 134, 255"), 0.1); color: @mealColor;">
+                                            <i class="fas @mealIcon me-1"></i>
+                                            @item.MealType
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" style="color: var(--pito-dark);">@item.Date.ToString("dd MMM yyyy")</div>
+                                        <small class="text-muted">@item.Date.ToString("ddd")</small>
+                                    </td>
+                                    <td>
+                                        @if (item.MealTime.HasValue)
+                                        {
+                                            <span class="time-badge">
+                                                <i class="fas fa-clock me-1"></i>
+                                                @item.MealTime.Value.ToString(@"hh\:mm")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Not specified</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" style="color: var(--pito-dark);">@item.MarkedAt.ToString("hh:mm tt")</div>
+                                        <small class="text-muted">@item.MarkedAt.ToString("dd MMM")</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap">
+                                            @if (item.MorningTea)
+                                            {
+                                                <span class="extra-item-badge">
+                                                    <i class="fas fa-coffee me-1"></i>Morning Tea
+                                                </span>
+                                            }
+                                            @if (item.EveningTea)
+                                            {
+                                                <span class="extra-item-badge">
+                                                    <i class="fas fa-mug-hot me-1"></i>Evening Tea
+                                                </span>
+                                            }
+                                            @if (item.SoftDrink)
+                                            {
+                                                <span class="extra-item-badge">
+                                                    <i class="fas fa-wine-bottle me-1"></i>Soft Drink
+                                                </span>
+                                            }
+                                            @if (!item.MorningTea && !item.EveningTea && !item.SoftDrink)
+                                            {
+                                                <span class="text-muted small">None</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button onclick="approveAttendance(@item.AttendanceId)" class="action-btn btn-approve me-1">
+                                                <i class="fas fa-check me-1"></i>Approve
+                                            </button>
+                                            <button onclick="showRejectModal(@item.AttendanceId)" class="action-btn btn-reject">
+                                                <i class="fas fa-times me-1"></i>Reject
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Reject Modal - PitoAgency Style -->
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-danger) 0%, #d63031 100%); border-radius: 16px 16px 0 0; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0" style="font-weight: 600;">Reject Attendance</h5>
+                            <small class="opacity-75">Provide a reason for rejection</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="rejectAttendanceId">
+                    <div class="mb-4">
+                        <label for="rejectReason" class="form-label fw-bold" style="color: var(--pito-dark);">Rejection Reason <span class="text-danger">*</span></label>
+                        <textarea id="rejectReason" class="form-control" rows="4" style="border-radius: 12px; border: 2px solid #e9ecef; padding: 12px;"
+                                  placeholder="Enter the reason for rejecting this attendance request..." required></textarea>
+                        <div class="invalid-feedback">Please provide a rejection reason.</div>
+                    </div>
+                    <div class="alert alert-light" style="background: rgba(239, 71, 111, 0.1); border: 2px solid rgba(239, 71, 111, 0.3); border-radius: 12px;">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-info-circle me-2 mt-1" style="color: var(--pito-danger);"></i>
+                            <div>
+                                <small class="text-muted">This reason will be shown to the member and recorded in the system.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                    <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="rejectAttendance()" style="border-radius: 12px; padding: 10px 24px; background: linear-gradient(135deg, var(--pito-danger) 0%, #d63031 100%); border: none;">
+                        <i class="fas fa-times me-2"></i>Reject Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let currentAttendanceId = 0;
+
+        function showRejectModal(id) {
+            currentAttendanceId = id;
+            $('#rejectModal').modal('show');
+        }
+
+        function approveAttendance(id) {
+            if (confirm('Are you sure you want to approve this attendance?')) {
+                $.post('@Url.Action("ApproveAttendance", "Attendance")', { id: id })
+                    .done(function(response) {
+                        if (response.success) {
+                            showToast('Attendance Approved Successfully', 'success');
+                            $('#row-' + id).fadeOut(300, function() {
+                                $(this).remove();
+                                updatePendingCount();
+                            });
+                        } else {
+                            showToast(response.message || 'Error approving attendance', 'error');
+                        }
+                    })
+                    .fail(function() {
+                        showToast('Failed to approve attendance', 'error');
+                    });
+            }
+        }
+
+        function rejectAttendance() {
+            const reason = $('#rejectReason').val();
+            if (!reason.trim()) {
+                $('#rejectReason').addClass('is-invalid');
+                return;
+            }
+
+            $('#rejectReason').removeClass('is-invalid');
+
+            $.post('@Url.Action("RejectAttendance", "Attendance")', {
+                id: currentAttendanceId,
+                reason: reason
+            })
+                .done(function(response) {
+                    if (response.success) {
+                        showToast('Attendance Rejected Successfully', 'success');
+                        $('#row-' + currentAttendanceId).fadeOut(300, function() {
+                            $(this).remove();
+                            updatePendingCount();
+                        });
+                        $('#rejectModal').modal('hide');
+                        $('#rejectReason').val('');
+                    } else {
+                        showToast(response.message || 'Error rejecting attendance', 'error');
+                    }
+                })
+                .fail(function() {
+                    showToast('Failed to reject attendance', 'error');
+                });
+        }
+
+        function updatePendingCount() {
+            const remaining = $('tbody tr').length;
+            $('.pending-badge').text(remaining + ' Pending');
+
+            // Update statistics cards
+            const breakfastCount = $('tbody tr td:contains("Breakfast")').closest('tr').length;
+            const lunchCount = $('tbody tr td:contains("Lunch")').closest('tr').length;
+            const dinnerCount = $('tbody tr td:contains("Dinner")').closest('tr').length;
+
+            // Update card numbers (if we have elements for them)
+            $('.pito-stat-card:nth-child(1) h2').text(breakfastCount);
+            $('.pito-stat-card:nth-child(2) h2').text(lunchCount);
+            $('.pito-stat-card:nth-child(3) h2').text(dinnerCount);
+        }
+
+        function showToast(message, type) {
+            const toastId = 'toast-' + Date.now();
+            const bgColor = type === 'success' ? 'var(--pito-success)' : 'var(--pito-danger)';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white" role="alert"
+                     style="background: ${bgColor}; border-radius: 12px; border: none;">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center">
+                            <i class="fas ${icon} me-3 fa-lg"></i>
+                            <div>
+                                <strong class="mb-1">${type === 'success' ? 'Success!' : 'Error!'}</strong>
+                                <div>${message}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            if (!$('#toastContainer').length) {
+                $('body').append('<div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>');
+            }
+            $('#toastContainer').append(toastHtml);
+
+            const toastEl = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 3000,
+                autohide: true
+            });
+            toast.show();
+
+            toastEl.addEventListener('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+
+        // Add row hover effects
+        document.addEventListener('DOMContentLoaded', function() {
+            $('.pito-table tbody tr').hover(
+                function() {
+                    $(this).css({
+                        'backgroundColor': 'rgba(58, 134, 255, 0.05)',
+                        'transform': 'translateX(4px)',
+                        'transition': 'all 0.2s ease'
+                    });
+                },
+                function() {
+                    $(this).css({
+                        'backgroundColor': '',
+                        'transform': 'translateX(0)'
+                    });
+                }
+            );
+
+            // Close modal on escape key
+            $(document).keydown(function(e) {
+                if (e.key === 'Escape' && $('#rejectModal').hasClass('show')) {
+                    $('#rejectModal').modal('hide');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

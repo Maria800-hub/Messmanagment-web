@@ -1,0 +1,655 @@
+﻿@model List<MenuItem>
+@{
+    ViewData["Title"] = "Menu Management";
+    var userRole = ViewData["UserRole"]?.ToString();
+    var userName = ViewData["UserName"]?.ToString();
+    var searchTerm = ViewData["SearchTerm"]?.ToString();
+    var selectedType = ViewData["SelectedType"]?.ToString() ?? "All";
+    var selectedDay = ViewData["SelectedDay"]?.ToString() ?? "All";
+    var daysList = ViewData["DaysList"] as List<string> ?? new List<string>();
+    var mealTypes = ViewData["MealTypes"] as List<string> ?? new List<string>();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - MessManagement Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --secondary-blue: #3b82f6;
+            --light-blue: #dbeafe;
+            --mint-green: #a7f3d0;
+            --light-mint: #d1fae5;
+            --white: #ffffff;
+            --off-white: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            --gradient-mint: linear-gradient(135deg, var(--mint-green) 0%, var(--light-mint) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f0fdfa 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* Header */
+        .page-header {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .page-header::before {
+                content: '';
+                position: absolute;
+                top: -100px;
+                right: -100px;
+                width: 300px;
+                height: 300px;
+                background: var(--gradient-mint);
+                border-radius: 50%;
+                opacity: 0.1;
+            }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-light);
+        }
+
+            .card:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-lg);
+                border-color: var(--primary-blue);
+            }
+
+        /* Buttons */
+        .btn {
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            padding: 10px 20px;
+            border: none;
+            transition: all 0.3s ease;
+            font-size: 0.9375rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--white);
+            border: none;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: var(--white);
+            border: none;
+        }
+
+            .btn-success:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(16, 185, 129, 0.25);
+            }
+
+        .btn-info {
+            background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+            color: var(--white);
+            border: none;
+        }
+
+            .btn-info:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(14, 165, 233, 0.25);
+            }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            color: var(--white);
+            border: none;
+        }
+
+            .btn-warning:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(245, 158, 11, 0.25);
+            }
+
+        .btn-secondary {
+            background: var(--light-blue);
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+
+            .btn-secondary:hover {
+                background: var(--primary-blue);
+                color: var(--white);
+                transform: translateY(-2px);
+            }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+            .btn-outline:hover {
+                background: var(--light-blue);
+                transform: translateY(-2px);
+            }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+            gap: 4px;
+        }
+
+        /* Form Controls */
+        .form-control {
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 10px 15px;
+            font-size: 0.9375rem;
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary-blue);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+                outline: none;
+            }
+
+        /* Search Card */
+        .search-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+        }
+
+        /* Action Buttons Container */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-light);
+            background: var(--white);
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .alert-success {
+            border-left: 4px solid #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #f0fff4 100%);
+        }
+
+        .alert-danger {
+            border-left: 4px solid #ef4444;
+            background: linear-gradient(135deg, #fef2f2 0%, #fff5f5 100%);
+        }
+
+        .alert-info {
+            border-left: 4px solid var(--primary-blue);
+            background: linear-gradient(135deg, #f0f9ff 0%, var(--light-blue) 100%);
+        }
+
+        .alert-icon {
+            color: inherit;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-top: 24px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+            .table thead {
+                background: var(--gradient-mint);
+            }
+
+            .table th {
+                font-weight: 700;
+                color: var(--text-primary);
+                border-bottom: 2px solid var(--border-light);
+                padding: 16px;
+                font-size: 0.875rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                text-align: left;
+            }
+
+            .table td {
+                padding: 16px;
+                border-bottom: 1px solid var(--border-light);
+                vertical-align: middle;
+                color: var(--text-primary);
+            }
+
+            .table tbody tr {
+                transition: all 0.3s ease;
+            }
+
+                .table tbody tr:hover {
+                    background: var(--light-mint);
+                    transform: translateY(-1px);
+                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+                }
+
+        /* Badges */
+        .badge {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-breakfast {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+        }
+
+        .badge-lunch {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .badge-dinner {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .badge-active {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+        }
+
+        .badge-inactive {
+            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+            color: white;
+        }
+
+        /* Button Group */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @@media (max-width: 992px) {
+            .page-header {
+                padding: 24px;
+            }
+
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+                .action-buttons .btn {
+                    width: 100%;
+                    justify-content: center;
+                }
+        }
+
+        @@media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .table-container {
+                font-size: 0.875rem;
+            }
+
+            .table th,
+            .table td {
+                padding: 12px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 6px;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .page-header {
+                padding: 20px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .search-card .row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .search-card .col-md-3 {
+                width: 100%;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-mint);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--secondary-blue);
+            }
+
+        /* Utility Classes */
+        .gap-12 {
+            gap: 12px;
+        }
+
+        .gap-16 {
+            gap: 16px;
+        }
+
+        .gap-20 {
+            gap: 20px;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .mb-30 {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header mb-30">
+            <div class="header-content">
+                <h1 class="page-title">
+                    <i class="fas fa-utensils me-2"></i>Menu Management
+                </h1>
+                <p class="page-subtitle">
+                    Manage your weekly menu, search items, and generate meal plans
+                </p>
+            </div>
+        </div>
+
+        <!-- Search Card -->
+        <div class="search-card mb-24">
+            <form asp-action="Search" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-gradient-mint border-0">
+                            <i class="fas fa-search text-primary"></i>
+                        </span>
+                        <input type="text" name="searchTerm" class="form-control" placeholder="Search by name..." value="@searchTerm">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-gradient-mint border-0">
+                            <i class="fas fa-filter text-primary"></i>
+                        </span>
+                        <select name="type" class="form-control">
+                            @foreach (var type in mealTypes)
+                            {
+                                <option value="@type" selected="@(type == selectedType)">@type</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-gradient-mint border-0">
+                            <i class="fas fa-calendar text-primary"></i>
+                        </span>
+                        <select name="day" class="form-control">
+                            @foreach (var day in daysList)
+                            {
+                                <option value="@day" selected="@(day == selectedDay)">@day</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex gap-12">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-redo me-2"></i>Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a asp-action="Create" class="btn btn-success">
+                <i class="fas fa-plus-circle me-2"></i>Add New Menu Item
+            </a>
+            <a asp-action="Weekly" class="btn btn-info">
+                <i class="fas fa-calendar-alt me-2"></i>View Weekly Menu
+            </a>
+            <a asp-action="GenerateWeekly" class="btn btn-warning">
+                <i class="fas fa-magic me-2"></i>Generate Weekly Menu
+            </a>
+        </div>
+
+        <!-- Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle alert-icon"></i>
+                <div>@TempData["SuccessMessage"]</div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle alert-icon"></i>
+                <div>@TempData["ErrorMessage"]</div>
+            </div>
+        }
+
+        <!-- Menu Items Table -->
+        @if (Model.Any())
+        {
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-utensils me-2"></i>Item Name</th>
+                            <th><i class="fas fa-tag me-2"></i>Type</th>
+                            <th><i class="fas fa-calendar-day me-2"></i>Day</th>
+                            <th><i class="fas fa-rupee-sign me-2"></i>Price</th>
+                            <th><i class="fas fa-circle me-2"></i>Status</th>
+                            <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Name</td>
+                                <td>
+                                    <span class="badge
+                                                @(item.Type == "Breakfast" ? "badge-breakfast" :
+                                                                                    item.Type == "Lunch" ? "badge-lunch" :
+                                                                                    "badge-dinner")">
+                                        <i class="fas
+                                                    @(item.Type == "Breakfast" ? "fa-sun" :
+                                                                                         item.Type == "Lunch" ? "fa-sun" :
+                                                                                         "fa-moon") me-1"></i>
+                                        @item.Type
+                                    </span>
+                                </td>
+                                <td class="fw-medium">@item.DayOfWeek</td>
+                                <td class="fw-bold text-primary">₹@item.Price</td>
+                                <td>
+                                    <span class="badge @(item.IsActive ? "badge-active" : "badge-inactive")">
+                                        <i class="fas @(item.IsActive ? "fa-check" : "fa-times") me-1"></i>
+                                        @(item.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.MenuItemId" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit me-1"></i>Edit
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MenuItemId" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fas fa-utensils fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted mb-3">No menu items found</h4>
+                    <p class="text-muted mb-4">Start by adding your first menu item or generate a weekly menu</p>
+                    <div class="d-flex justify-content-center gap-12">
+                        <a asp-action="Create" class="btn btn-success">
+                            <i class="fas fa-plus-circle me-2"></i>Add First Item
+                        </a>
+                        <a asp-action="GenerateWeekly" class="btn btn-warning">
+                            <i class="fas fa-magic me-2"></i>Generate Weekly Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <script>
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add animation to table rows
+            const tableRows = document.querySelectorAll('.table tbody tr');
+            tableRows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.05}s`;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+﻿@* ViewMyBills.cshtml *@
+@model List<MessManagement.Models.MonthlyBills>
+@{
+    ViewData["Title"] = "My Bills - MessManagement Pro";
+    var userName = ViewData["UserName"] as string ?? "User";
+    var memberId = ViewData["MemberId"] as string ?? "0";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root {
+            --pito-primary: #3a86ff;
+            --pito-secondary: #8338ec;
+            --pito-accent: #ff006e;
+            --pito-light: #ffbe0b;
+            --pito-dark: #1a1a2e;
+            --pito-gray: #8d99ae;
+            --pito-success: #06d6a0;
+            --pito-warning: #ffd166;
+            --pito-danger: #ef476f;
+            --pito-light-bg: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .pito-card {
+            background: white;
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .pito-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            }
+
+        .pito-btn-primary {
+            background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+        }
+
+            .pito-btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(58, 134, 255, 0.4);
+                color: white;
+            }
+
+        .pito-btn-outline {
+            background: transparent;
+            border: 2px solid var(--pito-primary);
+            border-radius: 12px;
+            color: var(--pito-primary);
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .pito-btn-outline:hover {
+                background: var(--pito-primary);
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--pito-primary);
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .status-paid {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1) 0%, rgba(6, 214, 160, 0.2) 100%);
+            color: #006d4d;
+            border: 2px solid var(--pito-success);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.1) 0%, rgba(255, 209, 102, 0.2) 100%);
+            color: #b38f00;
+            border: 2px solid var(--pito-warning);
+        }
+
+        .status-overdue {
+            background: linear-gradient(135deg, rgba(239, 71, 111, 0.1) 0%, rgba(239, 71, 111, 0.2) 100%);
+            color: #b91d43;
+            border: 2px solid var(--pito-danger);
+        }
+
+        .pito-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+            .pito-table thead {
+                background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+                color: white;
+            }
+
+            .pito-table tbody tr {
+                transition: all 0.2s ease;
+            }
+
+                .pito-table tbody tr:hover {
+                    background-color: rgba(58, 134, 255, 0.05);
+                }
+
+        .amount-badge {
+            background: rgba(58, 134, 255, 0.1);
+            color: var(--pito-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .alert-card {
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--pito-warning);
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.1) 0%, rgba(255, 209, 102, 0.2) 100%);
+        }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            color: rgba(58, 134, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view {
+            background: rgba(58, 134, 255, 0.1);
+            color: var(--pito-primary);
+        }
+
+            .btn-view:hover {
+                background: var(--pito-primary);
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--pito-success) 0%, #04b586 100%);
+            color: white;
+        }
+
+            .btn-download:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(6, 214, 160, 0.3);
+            }
+
+        .info-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border-top: 4px solid;
+            transition: all 0.3s ease;
+        }
+
+            .summary-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            }
+
+        .currency {
+            font-weight: 700;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-file-invoice-dollar fa-2x" style="color: var(--pito-primary);"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="mb-1" style="font-weight: 700;">My Bills & Payments</h1>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-user me-2"></i>Welcome back, <strong>@userName</strong> • Track and manage your mess bills
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/Home/Index" class="pito-btn-outline">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bills Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="mb-3">
+                        <div style="width: 50px; height: 50px; background: rgba(58, 134, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-file-invoice fa-lg" style="color: var(--pito-primary);"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-muted mb-2">Total Bills</h5>
+                    <h2 class="mb-0" style="color: var(--pito-primary); font-weight: 700;">@Model.Count</h2>
+                    <div class="mt-2">
+                        <small class="text-muted">All time bills</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-top-color: var(--pito-success);">
+                    <div class="mb-3">
+                        <div style="width: 50px; height: 50px; background: rgba(6, 214, 160, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-money-bill-wave fa-lg" style="color: var(--pito-success);"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-muted mb-2">Paid Amount</h5>
+                    <h2 class="mb-0" style="color: var(--pito-success); font-weight: 700;" id="paidAmount">
+                        Rs @Model.Where(b => b.IsPaid).Sum(b => b.TotalAmount).ToString("N0")
+                    </h2>
+                    <div class="mt-2">
+                        <small class="text-muted">Total paid</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-top-color: var(--pito-warning);">
+                    <div class="mb-3">
+                        <div style="width: 50px; height: 50px; background: rgba(255, 209, 102, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-exclamation-circle fa-lg" style="color: var(--pito-warning);"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-muted mb-2">Pending Amount</h5>
+                    <h2 class="mb-0" style="color: var(--pito-warning); font-weight: 700;" id="pendingAmount">
+                        Rs @Model.Where(b => !b.IsPaid).Sum(b => b.TotalAmount).ToString("N0")
+                    </h2>
+                    <div class="mt-2">
+                        <small class="text-muted">To be paid</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-top-color: var(--pito-secondary);">
+                    <div class="mb-3">
+                        <div style="width: 50px; height: 50px; background: rgba(131, 56, 236, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-calendar-alt fa-lg" style="color: var(--pito-secondary);"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-muted mb-2">Current Month</h5>
+                    <h2 class="mb-0" style="color: var(--pito-secondary); font-weight: 700;">
+                        @DateTime.Now.ToString("MMM")
+                    </h2>
+                    <div class="mt-2">
+                        <small class="text-muted">@DateTime.Now.ToString("yyyy")</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Bill Alert -->
+        @{
+            var currentBill = Model.FirstOrDefault(b => b.BillingMonth == DateTime.Now.ToString("yyyy-MM"));
+        }
+        @if (currentBill != null && !currentBill.IsPaid)
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="fas fa-exclamation-triangle fa-2x" style="color: var(--pito-warning);"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-1" style="color: #b38f00;">Payment Due</h5>
+                                        <p class="mb-0" style="color: #8a6d00;">
+                                            Your bill for <strong>@currentBill.BillingMonth</strong> is pending payment.
+                                            <br>
+                                            <span class="amount-badge mt-2">Amount: Rs @currentBill.TotalAmount.ToString("N0")</span>
+                                        </p>
+                                        <small class="d-block mt-2" style="color: #8a6d00;">
+                                            <i class="fas fa-info-circle me-1"></i>Please pay at the mess counter before due date
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="/Home/DownloadBill?memberId=@memberId&month=@currentBill.BillingMonth"
+                                   class="btn-download action-btn">
+                                    <i class="fas fa-download me-2"></i>Download Bill
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Bills List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="pito-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0" style="font-weight: 600; color: var(--pito-dark);">
+                            <i class="fas fa-list me-2" style="color: var(--pito-primary);"></i>All Bills
+                        </h5>
+                        <div>
+                            <button class="pito-btn-outline me-2" onclick="printBills()">
+                                <i class="fas fa-print me-2"></i>Print Bills
+                            </button>
+                            @if (Model.Any())
+                            {
+                                <button class="pito-btn-primary" onclick="downloadAllBills()">
+                                    <i class="fas fa-download me-2"></i>Download All
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive pito-table">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="border-top-left-radius: 12px;">Bill ID</th>
+                                        <th>Month</th>
+                                        <th>Total Meals</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Due Date</th>
+                                        <th>Paid Date</th>
+                                        <th style="border-top-right-radius: 12px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var bill in Model.OrderByDescending(b => b.BillingMonth))
+                                    {
+                                        <tr>
+                                            <td class="fw-bold" style="color: var(--pito-dark);">#@bill.BillId</td>
+                                            <td>
+                                                <div class="fw-bold" style="color: var(--pito-dark);">@bill.BillingMonth</div>
+                                            </td>
+                                            <td>
+                                                <span class="badge" style="background: rgba(58, 134, 255, 0.1); color: var(--pito-primary);">
+                                                    @bill.TotalMeals meals
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="currency" style="color: var(--pito-dark); font-weight: 700;">
+                                                    Rs @bill.TotalAmount.ToString("N0")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (bill.IsPaid)
+                                                {
+                                                    <span class="status-badge status-paid">
+                                                        <i class="fas fa-check-circle me-1"></i>Paid
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="status-badge status-pending">
+                                                        <i class="fas fa-clock me-1"></i>Pending
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span style="color: var(--pito-dark);">
+                                                    @bill.DueDate?.ToString("dd-MMM-yyyy")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (bill.IsPaid && bill.PaidAt.HasValue)
+                                                {
+                                                    <span class="text-success fw-bold">
+                                                        @bill.PaidAt.Value.ToString("dd-MMM-yyyy")
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="action-btn btn-view me-1" onclick="viewBillDetails(@bill.BillId)">
+                                                        <i class="fas fa-eye me-1"></i>View
+                                                    </button>
+                                                    <a href="/Home/DownloadBill?memberId=@memberId&month=@bill.BillingMonth"
+                                                       class="action-btn btn-download">
+                                                        <i class="fas fa-download me-1"></i>Download
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Bill Summary -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="pito-card">
+                                    <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">
+                                        <i class="fas fa-chart-pie me-2" style="color: var(--pito-primary);"></i>Bill Summary
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <div class="summary-card" style="border-top-color: var(--pito-success);">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-check-circle fa-2x" style="color: var(--pito-success);"></i>
+                                                </div>
+                                                <h6 class="text-muted mb-2">Paid Bills</h6>
+                                                <h2 class="mb-2" style="color: var(--pito-success); font-weight: 700;">@Model.Count(b => b.IsPaid)</h2>
+                                                <div class="mt-2">
+                                                    <small class="text-muted">
+                                                        Total: Rs @Model.Where(b => b.IsPaid).Sum(b => b.TotalAmount).ToString("N0")
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="summary-card" style="border-top-color: var(--pito-warning);">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-clock fa-2x" style="color: var(--pito-warning);"></i>
+                                                </div>
+                                                <h6 class="text-muted mb-2">Pending Bills</h6>
+                                                <h2 class="mb-2" style="color: var(--pito-warning); font-weight: 700;">@Model.Count(b => !b.IsPaid)</h2>
+                                                <div class="mt-2">
+                                                    <small class="text-muted">
+                                                        Total: Rs @Model.Where(b => !b.IsPaid).Sum(b => b.TotalAmount).ToString("N0")
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="summary-card" style="border-top-color: var(--pito-primary);">
+                                                <div class="mb-3">
+                                                    <i class="fas fa-file-invoice-dollar fa-2x" style="color: var(--pito-primary);"></i>
+                                                </div>
+                                                <h6 class="text-muted mb-2">Total Amount</h6>
+                                                <h2 class="mb-2" style="color: var(--pito-primary); font-weight: 700;">Rs @Model.Sum(b => b.TotalAmount).ToString("N0")</h2>
+                                                <div class="mt-2">
+                                                    <small class="text-muted">
+                                                        @Model.Count bills total
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <h3 class="mb-3" style="color: var(--pito-dark);">No Bills Found</h3>
+                            <p class="text-muted mb-4">Your billing records will appear here once they are generated by the mess management</p>
+                            <div class="d-flex justify-content-center gap-3">
+                                <a href="/Home/Index" class="pito-btn-outline">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                                <button class="pito-btn-primary" onclick="checkCurrentBill()">
+                                    <i class="fas fa-search me-2"></i>Check Current Bill
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Cards -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="pito-card">
+                    <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">
+                        <i class="fas fa-info-circle me-2" style="color: var(--pito-primary);"></i>Important Information
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3">
+                                        <i class="fas fa-download fa-lg" style="color: var(--pito-primary);"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0" style="color: var(--pito-dark);">How to Download Bills</h6>
+                                    </div>
+                                </div>
+                                <ul class="list-unstyled" style="color: var(--pito-gray);">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle me-2" style="color: var(--pito-success);"></i>
+                                        Click the download button for any bill
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle me-2" style="color: var(--pito-success);"></i>
+                                        Bills are available in PDF format
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle me-2" style="color: var(--pito-success);"></i>
+                                        Current month bill is calculated from your attendance
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-check-circle me-2" style="color: var(--pito-success);"></i>
+                                        Older bills are stored for your reference
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-card">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3">
+                                        <i class="fas fa-file-invoice fa-lg" style="color: var(--pito-success);"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0" style="color: var(--pito-dark);">Bill Calculation</h6>
+                                    </div>
+                                </div>
+                                <ul class="list-unstyled" style="color: var(--pito-gray);">
+                                    <li class="mb-2">
+                                        <i class="fas fa-utensils me-2" style="color: var(--pito-primary);"></i>
+                                        Bills are generated at the end of each month
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-calculator me-2" style="color: var(--pito-primary);"></i>
+                                        Amount is calculated based on meal attendance
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-sun me-2" style="color: var(--pito-warning);"></i>
+                                        Breakfast: Rs 30 per meal
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-moon me-2" style="color: var(--pito-primary);"></i>
+                                        Dinner: Rs 50 per meal
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="pito-card">
+                    <h5 class="mb-4" style="font-weight: 600; color: var(--pito-dark);">
+                        <i class="fas fa-credit-card me-2" style="color: var(--pito-success);"></i>Payment Methods
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3" style="background: rgba(6, 214, 160, 0.05); border-radius: 12px;">
+                                <div class="mb-3">
+                                    <i class="fas fa-money-bill-wave fa-2x" style="color: var(--pito-success);"></i>
+                                </div>
+                                <h6 style="color: var(--pito-dark);">Cash Payment</h6>
+                                <p class="small text-muted mb-0">Pay directly at the mess counter</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3" style="background: rgba(58, 134, 255, 0.05); border-radius: 12px;">
+                                <div class="mb-3">
+                                    <i class="fas fa-university fa-2x" style="color: var(--pito-primary);"></i>
+                                </div>
+                                <h6 style="color: var(--pito-dark);">Bank Transfer</h6>
+                                <p class="small text-muted mb-0">Transfer to mess bank account</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3" style="background: rgba(131, 56, 236, 0.05); border-radius: 12px;">
+                                <div class="mb-3">
+                                    <i class="fas fa-mobile-alt fa-2x" style="color: var(--pito-secondary);"></i>
+                                </div>
+                                <h6 style="color: var(--pito-dark);">Mobile Payment</h6>
+                                <p class="small text-muted mb-0">Pay via mobile banking apps</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function printBills() {
+            window.print();
+        }
+
+        function viewBillDetails(billId) {
+            // Show bill details in a modal or redirect to details page
+            window.location.href = `/MonthlyBills/Details/${billId}`;
+        }
+
+        function downloadAllBills() {
+            // Create a zip of all bills or download as combined PDF
+            showToast('Preparing all bills for download...', 'info');
+            // In a real implementation, this would call an API to create a zip file
+            window.location.href = `/Home/DownloadBill?memberId=@memberId&month=all`;
+        }
+
+        function checkCurrentBill() {
+            // Check if current month bill exists
+            $.ajax({
+                url: '/api/bills/current-bill',
+                type: 'GET',
+                data: {
+                    memberId: @memberId,
+                    month: '@DateTime.Now.ToString("yyyy-MM")'
+                },
+                success: function(response) {
+                    if(response.success) {
+                        showToast(`Current bill: ${response.totalMeals} meals, Rs ${response.totalAmount}, ${response.isPaid ? 'Paid' : 'Pending'}`, 'info');
+                    } else {
+                        showToast('No bill found for current month', 'info');
+                    }
+                },
+                error: function() {
+                    showToast('Error checking current bill', 'error');
+                }
+            });
+        }
+
+        function showToast(message, type) {
+            const toastId = 'toast-' + Date.now();
+            const bgColor = type === 'success' ? 'var(--pito-success)' : type === 'error' ? 'var(--pito-danger)' : 'var(--pito-primary)';
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white" role="alert"
+                     style="background: ${bgColor}; border-radius: 12px; border: none;">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center">
+                            <i class="fas ${icon} me-3 fa-lg"></i>
+                            <div>${message}</div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            if (!$('#toastContainer').length) {
+                $('body').append('<div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>');
+            }
+            $('#toastContainer').append(toastHtml);
+
+            const toastEl = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 3000,
+                autohide: true
+            });
+            toast.show();
+
+            toastEl.addEventListener('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+
+        // Format currency on page load
+        $(document).ready(function() {
+            // Add hover effects to table rows
+            $('.pito-table tbody tr').hover(
+                function() {
+                    $(this).css({
+                        'backgroundColor': 'rgba(58, 134, 255, 0.05)',
+                        'transform': 'translateX(4px)',
+                        'transition': 'all 0.2s ease'
+                    });
+                },
+                function() {
+                    $(this).css({
+                        'backgroundColor': '',
+                        'transform': 'translateX(0)'
+                    });
+                }
+            );
+
+            // Add hover effects to cards
+            $('.stat-card, .summary-card').hover(
+                function() {
+                    $(this).css('transform', 'translateY(-5px)');
+                },
+                function() {
+                    $(this).css('transform', 'translateY(0)');
+                }
+            );
+        });
+    </script>
+</body>
+</html>

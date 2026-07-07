@@ -1,0 +1,705 @@
+﻿@model MessManagement.Models.AttendanceViewModel
+@{
+    ViewData["Title"] = "Mark Meal Attendance - MessManagement Pro";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --secondary-blue: #3b82f6;
+            --light-blue: #dbeafe;
+            --mint-green: #a7f3d0;
+            --light-mint: #d1fae5;
+            --white: #ffffff;
+            --off-white: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            --gradient-mint: linear-gradient(135deg, var(--mint-green) 0%, var(--light-mint) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f0fdfa 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            padding: 30px 20px;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .main-card::before {
+                content: '';
+                position: absolute;
+                top: -100px;
+                right: -100px;
+                width: 300px;
+                height: 300px;
+                background: var(--gradient-mint);
+                border-radius: 50%;
+                opacity: 0.1;
+            }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Info Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary-blue);
+            transition: all 0.3s ease;
+        }
+
+            .info-card:hover {
+                transform: translateY(-3px);
+                box-shadow: var(--shadow-lg);
+            }
+
+        .info-card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+            .info-card-title i {
+                color: var(--primary-blue);
+                font-size: 1.1rem;
+            }
+
+        .info-divider {
+            height: 2px;
+            background: var(--border-light);
+            margin: 16px 0;
+        }
+
+        /* Status Indicators */
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+            .status-item:last-child {
+                border-bottom: none;
+            }
+
+        .status-badge {
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-present {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            color: white;
+        }
+
+        /* Form Styling */
+        .attendance-form {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .form-label i {
+                color: var(--primary-blue);
+            }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 12px 15px;
+            font-size: 0.9375rem;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--text-primary);
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary-blue);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+                outline: none;
+            }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            background: var(--off-white);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            border: 2px solid var(--border-light);
+        }
+
+        .form-check {
+            margin-bottom: 12px;
+        }
+
+        .form-check-input {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-light);
+            border-radius: 4px;
+        }
+
+            .form-check-input:checked {
+                background-color: var(--primary-blue);
+                border-color: var(--primary-blue);
+            }
+
+        .form-check-label {
+            margin-left: 10px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .btn {
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            padding: 14px 28px;
+            border: none;
+            transition: all 0.3s ease;
+            font-size: 0.9375rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--white);
+            border: none;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
+            }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+            .btn-secondary:hover {
+                background: var(--light-blue);
+                transform: translateY(-2px);
+            }
+
+        /* Instructions Box */
+        .instructions-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, var(--light-blue) 100%);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary-blue);
+            margin-top: 30px;
+        }
+
+        .instructions-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+            .instructions-title i {
+                color: var(--primary-blue);
+            }
+
+        /* Alerts */
+        .alert {
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-light);
+            background: var(--white);
+            padding: 18px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .alert-success {
+            border-left: 4px solid #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #f0fff4 100%);
+        }
+
+        .alert-danger {
+            border-left: 4px solid #ef4444;
+            background: linear-gradient(135deg, #fef2f2 0%, #fff5f5 100%);
+        }
+
+        .alert-info {
+            border-left: 4px solid var(--primary-blue);
+            background: linear-gradient(135deg, #f0f9ff 0%, var(--light-blue) 100%);
+        }
+
+        .alert-icon {
+            color: inherit;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* Responsive */
+        @@media (max-width: 992px) {
+            .container {
+                padding: 20px 16px;
+            }
+
+            .main-card {
+                padding: 30px;
+            }
+
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .main-card {
+                padding: 24px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .attendance-form {
+                padding: 20px;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 0.875rem;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .container {
+                padding: 15px;
+            }
+
+            .main-card {
+                padding: 20px;
+            }
+
+            .page-title {
+                font-size: 1.25rem;
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-mint);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--secondary-blue);
+            }
+
+        /* Utility Classes */
+        .gap-8 {
+            gap: 8px;
+        }
+
+        .gap-12 {
+            gap: 12px;
+        }
+
+        .gap-16 {
+            gap: 16px;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .mb-30 {
+            margin-bottom: 30px;
+        }
+
+        .text-muted {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-primary {
+            color: var(--primary-blue) !important;
+        }
+
+        /* Animation */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success fade-in">
+                <i class="fas fa-check-circle alert-icon"></i>
+                <div>@TempData["SuccessMessage"]</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger fade-in">
+                <i class="fas fa-exclamation-circle alert-icon"></i>
+                <div>@TempData["ErrorMessage"]</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Main Content Card -->
+        <div class="main-card fade-in">
+            <div class="card-content">
+                <!-- Header -->
+                <div class="page-header mb-30">
+                    <h1 class="page-title">
+                        <i class="fas fa-utensils"></i>Mark Today's Meal
+                    </h1>
+                    <p class="page-subtitle">Record your meal attendance for today</p>
+                </div>
+
+                <!-- Info Cards -->
+                <div class="info-grid mb-30">
+                    <!-- Member Info -->
+                    <div class="info-card">
+                        <div class="info-card-title">
+                            <i class="fas fa-user"></i>
+                            <h5>Member Information</h5>
+                        </div>
+                        <div class="info-divider"></div>
+                        <div class="mb-3">
+                            <div class="text-muted mb-1">Name</div>
+                            <div class="fw-bold fs-5">@Model.MemberName</div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="text-muted mb-1">Roll Number</div>
+                            <div class="fw-bold">@Model.RollNo</div>
+                        </div>
+                        <div>
+                            <div class="text-muted mb-1">Date</div>
+                            <div class="fw-bold">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Status -->
+                    <div class="info-card">
+                        <div class="info-card-title">
+                            <i class="fas fa-clipboard-check"></i>
+                            <h5>Today's Status</h5>
+                        </div>
+                        <div class="info-divider"></div>
+                        <div class="status-item">
+                            <span>Breakfast</span>
+                            <span class="status-badge @(ViewBag.BreakfastMarked ? "status-present" : "status-pending")">
+                                <i class="fas @(ViewBag.BreakfastMarked ? "fa-check" : "fa-clock") me-1"></i>
+                                @(ViewBag.BreakfastMarked ? "Marked" : "Pending")
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span>Lunch</span>
+                            <span class="status-badge @(ViewBag.LunchMarked ? "status-present" : "status-pending")">
+                                <i class="fas @(ViewBag.LunchMarked ? "fa-check" : "fa-clock") me-1"></i>
+                                @(ViewBag.LunchMarked ? "Marked" : "Pending")
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span>Dinner</span>
+                            <span class="status-badge @(ViewBag.DinnerMarked ? "status-present" : "status-pending")">
+                                <i class="fas @(ViewBag.DinnerMarked ? "fa-check" : "fa-clock") me-1"></i>
+                                @(ViewBag.DinnerMarked ? "Marked" : "Pending")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Form -->
+                <form asp-action="MarkAttendance" method="post" class="attendance-form needs-validation" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="MemberId" />
+                    <input type="hidden" asp-for="MemberName" />
+                    <input type="hidden" asp-for="RollNo" />
+
+                    <div class="row">
+                        <!-- Meal Type -->
+                        <div class="col-md-6 mb-24">
+                            <label class="form-label">
+                                <i class="fas fa-hamburger"></i>Select Meal Type *
+                            </label>
+                            <select asp-for="MealType" class="form-select" required>
+                                <option value="">-- Select Meal --</option>
+                                @if (!ViewBag.BreakfastMarked)
+                                {
+                                    <option value="Breakfast">Breakfast (7:00-9:00 AM)</option>
+                                }
+                                @if (!ViewBag.LunchMarked)
+                                {
+                                    <option value="Lunch">Lunch (12:00-2:00 PM)</option>
+                                }
+                                @if (!ViewBag.DinnerMarked)
+                                {
+                                    <option value="Dinner">Dinner (7:00-9:00 PM)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="MealType" class="text-danger"></span>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="col-md-6 mb-24">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>Date *
+                            </label>
+                            <input asp-for="Date" type="date" class="form-control" required />
+                            <span asp-validation-for="Date" class="text-danger"></span>
+                        </div>
+
+                        <!-- Meal Time -->
+                        <div class="col-md-6 mb-24">
+                            <label class="form-label">
+                                <i class="fas fa-clock"></i>Meal Time
+                            </label>
+                            <input asp-for="MealTime" type="time" class="form-control" />
+                        </div>
+
+                        <!-- Extra Items -->
+                        <div class="col-md-6 mb-24">
+                            <label class="form-label mb-3">
+                                <i class="fas fa-plus-circle"></i>Extra Items
+                            </label>
+                            <div class="checkbox-group">
+                                <div class="form-check">
+                                    <input asp-for="MorningTea" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Morning Tea (+Rs 10)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="EveningTea" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Evening Tea (+Rs 10)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="SoftDrink" class="form-check-input" type="checkbox">
+                                    <label class="form-check-label">
+                                        Soft Drink (+Rs 30)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="row mt-30">
+                        <div class="col-md-6 mb-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-check-circle me-2"></i>Mark Attendance
+                            </button>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="@Url.Action("MyAttendance")" class="btn btn-secondary w-100">
+                                <i class="fas fa-history me-2"></i>View My Attendance
+                            </a>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Instructions -->
+                <div class="instructions-box">
+                    <div class="instructions-title">
+                        <i class="fas fa-info-circle"></i>
+                        <h6>Important Instructions</h6>
+                    </div>
+                    <ul class="mb-0">
+                        <li>Mark attendance only when you actually take the meal</li>
+                        <li>Attendance will be in <span class="badge status-pending">Pending</span> status until admin approves</li>
+                        <li>You cannot mark the same meal twice in one day</li>
+                        <li>Admin may approve or reject based on verification</li>
+                        <li>Contact support if you encounter any issues</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set today's date as default
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.getElementById('Date');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+
+            // Form validation
+            (function() {
+                'use strict';
+                var forms = document.querySelectorAll('.needs-validation');
+                Array.prototype.slice.call(forms).forEach(function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            })();
+
+            // Add animation to cards
+            const cards = document.querySelectorAll('.info-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

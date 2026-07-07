@@ -1,0 +1,1167 @@
+﻿@model List<MessManagement.Models.AttendanceViewModel>
+@{
+    ViewData["Title"] = "My Attendance History";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --pito-primary: #3a86ff;
+            --pito-secondary: #8338ec;
+            --pito-accent: #ff006e;
+            --pito-light: #ffbe0b;
+            --pito-dark: #1a1a2e;
+            --pito-gray: #8d99ae;
+            --pito-success: #06d6a0;
+            --pito-warning: #ffd166;
+            --pito-danger: #ef476f;
+            --pito-light-bg: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .pito-card {
+            background: white;
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .pito-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            }
+
+        .pito-btn-primary {
+            background: linear-gradient(135deg, var(--pito-primary) 0%, var(--pito-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(58, 134, 255, 0.3);
+        }
+
+            .pito-btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(58, 134, 255, 0.4);
+                color: white;
+            }
+
+        .pito-btn-success {
+            background: linear-gradient(135deg, var(--pito-success) 0%, #04b586 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(6, 214, 160, 0.3);
+        }
+
+            .pito-btn-success:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+                color: white;
+            }
+
+        .pito-stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-left: 4px solid var(--pito-primary);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .pito-stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            }
+
+        .pito-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+            .pito-table thead {
+                background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+                color: white;
+            }
+
+            .pito-table tbody tr {
+                transition: all 0.2s ease;
+            }
+
+                .pito-table tbody tr:hover {
+                    background-color: rgba(58, 134, 255, 0.05);
+                }
+
+        .meal-type-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .time-badge {
+            background: rgba(58, 134, 255, 0.1);
+            color: var(--pito-primary);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .extra-item-badge {
+            background: rgba(141, 153, 174, 0.1);
+            color: var(--pito-dark);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            display: inline-block;
+        }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            color: rgba(58, 134, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .alert-pito {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1) 0%, rgba(6, 214, 160, 0.2) 100%);
+            border: 2px solid var(--pito-success);
+            border-radius: 12px;
+            color: #006d4d;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--pito-dark) 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+            text-decoration: none !important;
+            display: block;
+            color: inherit;
+        }
+
+            .quick-action-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                text-decoration: none !important;
+                color: inherit;
+            }
+
+            .quick-action-card.mark-today {
+                border-color: var(--pito-primary);
+                background: rgba(58, 134, 255, 0.05);
+            }
+
+            .quick-action-card.analytics {
+                border-color: var(--pito-success);
+                background: rgba(6, 214, 160, 0.05);
+            }
+
+            .quick-action-card.monthly-report {
+                border-color: var(--pito-warning);
+                background: rgba(255, 209, 102, 0.05);
+            }
+
+            .quick-action-card.settings {
+                border-color: var(--pito-secondary);
+                background: rgba(131, 56, 236, 0.05);
+            }
+
+        .action-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 24px;
+        }
+
+        .mark-today .action-icon {
+            background: rgba(58, 134, 255, 0.1);
+            color: var(--pito-primary);
+        }
+
+        .analytics .action-icon {
+            background: rgba(6, 214, 160, 0.1);
+            color: var(--pito-success);
+        }
+
+        .monthly-report .action-icon {
+            background: rgba(255, 209, 102, 0.1);
+            color: var(--pito-warning);
+        }
+
+        .settings .action-icon {
+            background: rgba(131, 56, 236, 0.1);
+            color: var(--pito-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-history fa-2x" style="color: var(--pito-primary);"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="mb-1" style="font-weight: 700;">Attendance History</h1>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-calendar-alt me-2"></i>Track all your meal attendance records
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="@Url.Action("MarkAttendance")" class="pito-btn-success">
+                        <i class="fas fa-plus me-2"></i>Mark New Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-pito alert-dismissible fade show mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">Success!</h5>
+                        <p class="mb-0">@TempData["SuccessMessage"]</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="pito-card">
+            @if (!Model.Any())
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3 class="mb-3" style="color: var(--pito-dark);">No Attendance Records Found</h3>
+                    <p class="text-muted mb-4">Start tracking your meals by marking your first attendance</p>
+                    <a href="@Url.Action("MarkAttendance")" class="pito-btn-primary">
+                        <i class="fas fa-utensils me-2"></i>Mark First Attendance
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Statistics Cards -->
+                <div class="row mb-5">
+                    <div class="col-md-3 mb-3">
+                        <div class="pito-stat-card">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(58, 134, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-chart-bar fa-lg" style="color: var(--pito-primary);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Total Records</h5>
+                            <h2 class="mb-0" style="color: var(--pito-primary); font-weight: 700;">@Model.Count</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">All attendance entries</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="pito-stat-card" style="border-left-color: var(--pito-success);">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(6, 214, 160, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-check-circle fa-lg" style="color: var(--pito-success);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Approved</h5>
+                            <h2 class="mb-0" style="color: var(--pito-success); font-weight: 700;">@Model.Count(a => a.Status == "Approved")</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">Valid meal counts</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="pito-stat-card" style="border-left-color: var(--pito-warning);">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(255, 209, 102, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-clock fa-lg" style="color: var(--pito-warning);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Pending</h5>
+                            <h2 class="mb-0" style="color: var(--pito-warning); font-weight: 700;">@Model.Count(a => a.Status == "Pending")</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">Awaiting approval</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="pito-stat-card" style="border-left-color: var(--pito-danger);">
+                            <div class="mb-3">
+                                <div style="width: 50px; height: 50px; background: rgba(239, 71, 111, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                    <i class="fas fa-times-circle fa-lg" style="color: var(--pito-danger);"></i>
+                                </div>
+                            </div>
+                            <h5 class="text-muted mb-2">Rejected</h5>
+                            <h2 class="mb-0" style="color: var(--pito-danger); font-weight: 700;">@Model.Count(a => a.Status == "Rejected")</h2>
+                            <div class="mt-2">
+                                <small class="text-muted">Not counted</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Table -->
+                <div class="table-responsive pito-table">
+                    <table class="table table-hover mb-0" id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th style="border-top-left-radius: 12px; width: 15%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-calendar me-2"></i>
+                                        <span>Date</span>
+                                    </div>
+                                </th>
+                                <th style="width: 15%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-hamburger me-2"></i>
+                                        <span>Meal Type</span>
+                                    </div>
+                                </th>
+                                <th style="width: 12%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clock me-2"></i>
+                                        <span>Time</span>
+                                    </div>
+                                </th>
+                                <th style="width: 15%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clipboard-check me-2"></i>
+                                        <span>Status</span>
+                                    </div>
+                                </th>
+                                <th style="width: 15%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-clock me-2"></i>
+                                        <span>Marked At</span>
+                                    </div>
+                                </th>
+                                <th style="border-top-right-radius: 12px; width: 28%;">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-sticky-note me-2"></i>
+                                        <span>Additional Items</span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold" style="color: var(--pito-dark);">@item.Date.ToString("dd MMM yyyy")</div>
+                                        <small class="text-muted">@item.Date.ToString("dddd")</small>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var mealIcon = item.MealType == "Breakfast" ? "fa-sun" :
+                                            item.MealType == "Lunch" ? "fa-cloud-sun" :
+                                            "fa-moon";
+                                            var mealColor = item.MealType == "Breakfast" ? "#ffbe0b" :
+                                            item.MealType == "Lunch" ? "#06d6a0" :
+                                            "#3a86ff";
+                                        }
+                                        <span class="meal-type-badge" style="background: rgba(@(mealColor == "#ffbe0b" ? "255, 190, 11" : mealColor == "#06d6a0" ? "6, 214, 160" : "58, 134, 255"), 0.1); color: @mealColor;">
+                                            <i class="fas @mealIcon me-1"></i>
+                                            @item.MealType
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.MealTime.HasValue)
+                                        {
+                                            <span class="time-badge">
+                                                <i class="fas fa-clock me-1"></i>
+                                                @item.MealTime.Value.ToString(@"hh\:mm")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Not specified</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = "";
+                                            var statusBg = "";
+                                            var statusIcon = "";
+
+                                            if (item.Status == "Approved")
+                                            {
+                                                statusClass = "text-success";
+                                                statusBg = "rgba(6, 214, 160, 0.1)";
+                                                statusIcon = "fa-check-circle";
+                                            }
+                                            else if (item.Status == "Pending")
+                                            {
+                                                statusClass = "text-warning";
+                                                statusBg = "rgba(255, 209, 102, 0.1)";
+                                                statusIcon = "fa-clock";
+                                            }
+                                            else if (item.Status == "Rejected")
+                                            {
+                                                statusClass = "text-danger";
+                                                statusBg = "rgba(239, 71, 111, 0.1)";
+                                                statusIcon = "fa-times-circle";
+                                            }
+                                        }
+                                        <div class="d-flex flex-column">
+                                            <span class="status-badge" style="background: @statusBg; color: inherit;">
+                                                <i class="fas @statusIcon me-1"></i>
+                                                @item.Status
+                                            </span>
+                                            @if (item.Status == "Rejected" && !string.IsNullOrEmpty(item.RejectionReason))
+                                            {
+                                                <small class="mt-1" style="color: var(--pito-danger);">
+                                                    <i class="fas fa-info-circle me-1"></i>@item.RejectionReason
+                                                </small>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-bold" style="color: var(--pito-dark);">
+                                                @item.Date.ToString("hh:mm tt")
+                                            </span>
+                                            <small class="text-muted">
+                                                @item.Date.ToString("dd MMM")
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap">
+                                            @if (item.MorningTea)
+                                            {
+                                                <span class="extra-item-badge">
+                                                    <i class="fas fa-coffee me-1"></i>Morning Tea
+                                                </span>
+                                            }
+                                            @if (item.EveningTea)
+                                            {
+                                                <span class="extra-item-badge">
+                                                    <i class="fas fa-mug-hot me-1"></i>Evening Tea
+                                                </span>
+                                            }
+                                            @if (item.SoftDrink)
+                                            {
+                                                <span class="extra-item-badge">
+                                                    <i class="fas fa-wine-bottle me-1"></i>Soft Drink
+                                                </span>
+                                            }
+                                            @if (!item.MorningTea && !item.EveningTea && !item.SoftDrink)
+                                            {
+                                                <span class="text-muted small">No additional items</span>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Summary Footer -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="fas fa-info-circle fa-lg" style="color: var(--pito-primary);"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1" style="color: var(--pito-dark);">Showing @Model.Count attendance records</h6>
+                                <small class="text-muted">Sorted by most recent first</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary" onclick="exportAttendanceCSV()">
+                                <i class="fas fa-download me-2"></i>Export CSV
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" onclick="printAttendanceReport()">
+                                <i class="fas fa-print me-2"></i>Print
+                            </button>
+                            <a href="@Url.Action("MarkAttendance")" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add New
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Quick Actions -->
+        @if (Model.Any())
+        {
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="pito-card">
+                        <h5 class="mb-4" style="color: var(--pito-dark);">
+                            <i class="fas fa-bolt me-2" style="color: var(--pito-accent);"></i>Quick Actions
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <a href="@Url.Action("MarkAttendance")" class="quick-action-card mark-today">
+                                    <div class="action-icon">
+                                        <i class="fas fa-utensils"></i>
+                                    </div>
+                                    <h6 class="mb-1" style="color: var(--pito-dark);">Mark Today's Meal</h6>
+                                    <small class="text-muted">Add current meal</small>
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="javascript:void(0)" onclick="showAnalytics()" class="quick-action-card analytics">
+                                    <div class="action-icon">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+                                    <h6 class="mb-1" style="color: var(--pito-dark);">View Analytics</h6>
+                                    <small class="text-muted">Meal statistics</small>
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="javascript:void(0)" onclick="showMonthlyReport()" class="quick-action-card monthly-report">
+                                    <div class="action-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <h6 class="mb-1" style="color: var(--pito-dark);">Monthly Report</h6>
+                                    <small class="text-muted">View monthly summary</small>
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="@Url.Action("Settings", "Home")" class="quick-action-card settings">
+                                    <div class="action-icon">
+                                        <i class="fas fa-cog"></i>
+                                    </div>
+                                    <h6 class="mb-1" style="color: var(--pito-dark);">Settings</h6>
+                                    <small class="text-muted">Manage preferences</small>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Analytics Modal -->
+    <div class="modal fade" id="analyticsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-success) 0%, #04b586 100%); border-radius: 16px 16px 0 0; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="fas fa-chart-pie fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0" style="font-weight: 600;">Attendance Analytics</h5>
+                            <small class="opacity-75">Detailed statistics and insights</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="text-center p-3" style="background: rgba(6, 214, 160, 0.05); border-radius: 12px;">
+                                <h6 class="mb-3" style="color: var(--pito-dark);">Meal Type Distribution</h6>
+                                <canvas id="mealTypeChart" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="text-center p-3" style="background: rgba(58, 134, 255, 0.05); border-radius: 12px;">
+                                <h6 class="mb-3" style="color: var(--pito-dark);">Status Overview</h6>
+                                <canvas id="statusChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3" style="background: rgba(239, 71, 111, 0.05); border-radius: 12px;">
+                                <h6 class="mb-3" style="color: var(--pito-dark);">
+                                    <i class="fas fa-chart-line me-2" style="color: var(--pito-danger);"></i>Monthly Trends
+                                </h6>
+                                <canvas id="monthlyTrendChart" height="150"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                    <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="pito-btn-primary" onclick="downloadAnalytics()">
+                        <i class="fas fa-download me-2"></i>Export Analytics
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Report Modal -->
+    <div class="modal fade" id="monthlyReportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--pito-warning) 0%, #e6b800 100%); border-radius: 16px 16px 0 0; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="fas fa-calendar-alt fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0" style="font-weight: 600;">Monthly Attendance Report</h5>
+                            <small class="opacity-75">@DateTime.Now.ToString("MMMM yyyy")</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3" style="background: rgba(255, 209, 102, 0.1); border-radius: 12px;">
+                                <h3 class="mb-0" style="color: var(--pito-warning); font-weight: 700;" id="currentMonthMeals">0</h3>
+                                <small class="text-muted">Total Meals This Month</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3" style="background: rgba(6, 214, 160, 0.1); border-radius: 12px;">
+                                <h3 class="mb-0" style="color: var(--pito-success); font-weight: 700;" id="attendanceRate">0%</h3>
+                                <small class="text-muted">Attendance Rate</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3" style="background: rgba(58, 134, 255, 0.1); border-radius: 12px;">
+                                <h3 class="mb-0" style="color: var(--pito-primary); font-weight: 700;" id="avgMealsPerDay">0</h3>
+                                <small class="text-muted">Avg Meals Per Day</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Breakfast</th>
+                                    <th>Lunch</th>
+                                    <th>Dinner</th>
+                                    <th>Total Meals</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyReportTable">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 20px;">
+                    <button type="button" class="btn btn-light" style="border-radius: 12px; padding: 10px 24px; border: 2px solid #e9ecef;" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="pito-btn-primary" onclick="downloadMonthlyReport()">
+                        <i class="fas fa-download me-2"></i>Download Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Function to show toast notifications
+        function showToast(message, type = 'info') {
+            const toastId = 'toast-' + Date.now();
+            const bgColor = type === 'success' ? 'var(--pito-success)' :
+                          type === 'error' ? 'var(--pito-danger)' :
+                          'var(--pito-primary)';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white" role="alert"
+                     style="background: ${bgColor}; border-radius: 12px; border: none; position: fixed; top: 20px; right: 20px; z-index: 9999;">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center">
+                            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-3 fa-lg"></i>
+                            <div>${message}</div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            $('body').append(toastHtml);
+
+            const toastEl = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 3000,
+                autohide: true
+            });
+            toast.show();
+
+            toastEl.addEventListener('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+
+        // Show Analytics Modal
+        function showAnalytics() {
+            const modal = new bootstrap.Modal(document.getElementById('analyticsModal'));
+            modal.show();
+
+            // Initialize charts after modal is shown
+            setTimeout(initAnalyticsCharts, 300);
+        }
+
+        // Show Monthly Report Modal
+        function showMonthlyReport() {
+            const modal = new bootstrap.Modal(document.getElementById('monthlyReportModal'));
+            modal.show();
+
+            // Populate monthly report data
+            populateMonthlyReport();
+        }
+
+        // Initialize Analytics Charts
+        function initAnalyticsCharts() {
+            // Meal Type Chart
+            const mealTypeCtx = document.getElementById('mealTypeChart').getContext('2d');
+            new Chart(mealTypeCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Breakfast', 'Lunch', 'Dinner'],
+                    datasets: [{
+                        data: [
+                            @Model.Count(a => a.MealType == "Breakfast"),
+                            @Model.Count(a => a.MealType == "Lunch"),
+                            @Model.Count(a => a.MealType == "Dinner")
+                        ],
+                        backgroundColor: [
+                            'rgba(255, 209, 102, 0.8)',
+                            'rgba(6, 214, 160, 0.8)',
+                            'rgba(58, 134, 255, 0.8)'
+                        ],
+                        borderColor: [
+                            '#ffd166',
+                            '#06d6a0',
+                            '#3a86ff'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Approved', 'Pending', 'Rejected'],
+                    datasets: [{
+                        label: 'Attendance Status',
+                        data: [
+                            @Model.Count(a => a.Status == "Approved"),
+                            @Model.Count(a => a.Status == "Pending"),
+                            @Model.Count(a => a.Status == "Rejected")
+                        ],
+                        backgroundColor: [
+                            'rgba(6, 214, 160, 0.8)',
+                            'rgba(255, 209, 102, 0.8)',
+                            'rgba(239, 71, 111, 0.8)'
+                        ],
+                        borderColor: [
+                            '#06d6a0',
+                            '#ffd166',
+                            '#ef476f'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Monthly Trend Chart
+            const trendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Meals per Month',
+                        data: [12, 19, 15, 17, 14, 16, 18, 20, 16, 14, 17, 19],
+                        borderColor: '#ef476f',
+                        backgroundColor: 'rgba(239, 71, 111, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        // Populate Monthly Report
+        function populateMonthlyReport() {
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            // Filter attendance for current month
+            const monthlyAttendance = @Html.Raw(Json.Serialize(Model));
+            const currentMonthAttendance = monthlyAttendance.filter(item => {
+                const itemDate = new Date(item.date);
+                return itemDate.getMonth() === currentMonth && itemDate.getFullYear() === currentYear;
+            });
+
+            // Calculate statistics
+            const totalMeals = currentMonthAttendance.length;
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const attendanceRate = Math.round((totalMeals / (daysInMonth * 3)) * 100);
+            const avgMealsPerDay = (totalMeals / daysInMonth).toFixed(1);
+
+            // Update statistics
+            document.getElementById('currentMonthMeals').textContent = totalMeals;
+            document.getElementById('attendanceRate').textContent = attendanceRate + '%';
+            document.getElementById('avgMealsPerDay').textContent = avgMealsPerDay;
+
+            // Populate table
+            const tableBody = document.getElementById('monthlyReportTable');
+            tableBody.innerHTML = '';
+
+            // Create a map of dates to attendance
+            const dateMap = {};
+            currentMonthAttendance.forEach(item => {
+                const date = new Date(item.date).toLocaleDateString();
+                if (!dateMap[date]) {
+                    dateMap[date] = { breakfast: false, lunch: false, dinner: false };
+                }
+                if (item.mealType === 'Breakfast') dateMap[date].breakfast = true;
+                if (item.mealType === 'Lunch') dateMap[date].lunch = true;
+                if (item.mealType === 'Dinner') dateMap[date].dinner = true;
+            });
+
+            // Create rows for each day
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(currentYear, currentMonth, day);
+                const dateStr = date.toLocaleDateString();
+                const attendance = dateMap[dateStr] || { breakfast: false, lunch: false, dinner: false };
+                const totalDayMeals = (attendance.breakfast ? 1 : 0) + (attendance.lunch ? 1 : 0) + (attendance.dinner ? 1 : 0);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                    <td><span class="${attendance.breakfast ? 'text-success' : 'text-danger'}">${attendance.breakfast ? '✓' : '✗'}</span></td>
+                    <td><span class="${attendance.lunch ? 'text-success' : 'text-danger'}">${attendance.lunch ? '✓' : '✗'}</span></td>
+                    <td><span class="${attendance.dinner ? 'text-success' : 'text-danger'}">${attendance.dinner ? '✓' : '✗'}</span></td>
+                    <td><strong>${totalDayMeals}/3</strong></td>
+                    <td>
+                        <span class="badge ${totalDayMeals === 3 ? 'bg-success' : totalDayMeals === 0 ? 'bg-danger' : 'bg-warning'}">
+                            ${totalDayMeals === 3 ? 'Full Day' : totalDayMeals === 0 ? 'Absent' : 'Partial'}
+                        </span>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+
+        // Download Analytics
+        function downloadAnalytics() {
+            showToast('Preparing analytics report...', 'info');
+            setTimeout(() => {
+                showToast('Analytics report downloaded!', 'success');
+                // In a real app, this would generate and download a PDF/CSV
+            }, 1500);
+        }
+
+        // Download Monthly Report
+        function downloadMonthlyReport() {
+            showToast('Preparing monthly report...', 'info');
+            setTimeout(() => {
+                showToast('Monthly report downloaded!', 'success');
+                // In a real app, this would generate and download a PDF/CSV
+            }, 1500);
+        }
+
+        // Export CSV Function
+        function exportAttendanceCSV() {
+            showToast('Preparing CSV file...', 'info');
+
+            const rows = document.querySelectorAll('#attendanceTable tbody tr');
+            if (rows.length === 0) {
+                showToast('No data to export', 'error');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            // Add headers
+            csvContent += "Date,Day,Meal Type,Meal Time,Status,Marked At,Additional Items\n";
+
+            // Add rows
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 6) {
+                    const date = cells[0].querySelector('.fw-bold').textContent.trim();
+                    const day = cells[0].querySelector('small').textContent.trim();
+                    const mealType = cells[1].querySelector('span').textContent.trim();
+                    const mealTime = cells[2].querySelector('span')?.textContent.trim() || 'N/A';
+                    const status = cells[3].querySelector('span').textContent.trim();
+                    const markedAt = cells[4].querySelector('.fw-bold').textContent.trim() + ' ' + cells[4].querySelector('small').textContent.trim();
+                    const additionalItems = cells[5].textContent.trim();
+
+                    csvContent += `"${date}","${day}","${mealType}","${mealTime}","${status}","${markedAt}","${additionalItems}"\n`;
+                }
+            });
+
+            // Create download link
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Attendance_History_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('CSV file downloaded successfully!', 'success');
+        }
+
+        // Print Report Function
+        function printAttendanceReport() {
+            showToast('Preparing print view...', 'info');
+
+            // Create print-friendly version
+            const printContent = document.createElement('div');
+            printContent.innerHTML = `
+                <style>
+                    @@media print {
+                        body * {
+                            visibility: hidden;
+                        }
+                        .print-section, .print-section * {
+                            visibility: visible;
+                        }
+                        .print-section {
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            width: 100%;
+                            padding: 20px;
+                        }
+                        .no-print {
+                            display: none !important;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 12px;
+                        }
+                        th, td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
+                        }
+                        th {
+                            background-color: #f2f2f2;
+                            font-weight: bold;
+                        }
+                        h1 {
+                            color: #333;
+                            margin-bottom: 10px;
+                        }
+                    }
+                </style>
+                <div class="print-section">
+                    <h1>Attendance History Report</h1>
+                    <p><strong>Generated:</strong> ${new Date().toLocaleDateString()}</p>
+                    <p><strong>Total Records:</strong> @Model.Count</p>
+
+                    <h3>Statistics Summary</h3>
+                    <table style="margin-bottom: 20px;">
+                        <tr>
+                            <th>Total Records</th>
+                            <th>Approved</th>
+                            <th>Pending</th>
+                            <th>Rejected</th>
+                        </tr>
+                        <tr>
+                            <td>@Model.Count</td>
+                            <td>@Model.Count(a => a.Status == "Approved")</td>
+                            <td>@Model.Count(a => a.Status == "Pending")</td>
+                            <td>@Model.Count(a => a.Status == "Rejected")</td>
+                        </tr>
+                    </table>
+
+                    <h3>Detailed Attendance History</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Meal Type</th>
+                                <th>Meal Time</th>
+                                <th>Status</th>
+                                <th>Marked At</th>
+                                <th>Additional Items</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Array.from(document.querySelectorAll('#attendanceTable tbody tr')).map(row => {
+                                const cells = row.querySelectorAll('td');
+                                if (cells.length >= 6) {
+                                    const date = cells[0].querySelector('.fw-bold').textContent.trim();
+                                    const day = cells[0].querySelector('small').textContent.trim();
+                                    const mealType = cells[1].querySelector('span').textContent.trim();
+                                    const mealTime = cells[2].querySelector('span')?.textContent.trim() || 'N/A';
+                                    const status = cells[3].querySelector('span').textContent.trim();
+                                    const markedAt = cells[4].querySelector('.fw-bold').textContent.trim() + ' ' + cells[4].querySelector('small').textContent.trim();
+                                    const additionalItems = cells[5].textContent.trim();
+
+                                    return `<tr>
+                                        <td>${date}</td>
+                                        <td>${day}</td>
+                                        <td>${mealType}</td>
+                                        <td>${mealTime}</td>
+                                        <td>${status}</td>
+                                        <td>${markedAt}</td>
+                                        <td>${additionalItems}</td>
+                                    </tr>`;
+                                }
+                                return '';
+                            }).join('')}
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 30px; font-size: 10px; color: #666;">
+                        <p>Report generated from MessManagement Pro - Attendance History</p>
+                        <p>Generated on: ${new Date().toLocaleString()}</p>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(printContent);
+
+            // Trigger print
+            setTimeout(() => {
+                window.print();
+                document.body.removeChild(printContent);
+                showToast('Print dialog opened', 'success');
+            }, 500);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to quick action cards
+            document.querySelectorAll('.quick-action-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+
+            // Add row highlight on hover
+            document.querySelectorAll('.pito-table tbody tr').forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = 'rgba(58, 134, 255, 0.05)';
+                    this.style.transform = 'translateX(4px)';
+                    this.style.transition = 'all 0.2s ease';
+                });
+
+                row.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+
+            // Auto-dismiss alert after 5 seconds
+            const alert = document.querySelector('.alert');
+            if (alert) {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

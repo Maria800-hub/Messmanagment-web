@@ -1,0 +1,532 @@
+﻿@model MessManagement.Models.MemberViewModel
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Member Details - Mess System</title>
+
+    <!-- Bootstrap & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* PitoAgency Color Scheme */
+        :root {
+            --primary: #080A1F; /* Dark Blue */
+            --secondary: #131632; /* Slightly lighter dark blue */
+            --accent: #FF4C8B; /* Pink */
+            --accent-secondary: #00D4FF; /* Cyan */
+            --light: #F0F5FF; /* Light blue-white */
+            --dark: #080A1F;
+            --success: #00C896; /* Teal green */
+            --warning: #FFB74D; /* Amber */
+            --info: #4FC3F7; /* Light blue */
+            --danger: #FF5252; /* Red */
+        }
+
+        body {
+            background: linear-gradient(135deg, #080A1F 0%, #131632 100%);
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Glass Morphism Card */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(19, 22, 50, 0.7) 0%, rgba(8, 10, 31, 0.5) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 76, 139, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .glass-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            }
+
+        /* 3D Buttons */
+        .btn-3d {
+            background: linear-gradient(145deg, rgba(255, 76, 139, 0.15), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 0 rgba(255, 76, 139, 0.2), 0 15px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+            color: white;
+            padding: 12px 24px;
+            margin: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+        }
+
+            .btn-3d:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 0 rgba(255, 76, 139, 0.2), 0 20px 40px rgba(0, 0, 0, 0.5);
+                color: white;
+            }
+
+            .btn-3d.btn-info {
+                background: linear-gradient(145deg, rgba(79, 195, 247, 0.8), rgba(41, 182, 246, 0.6));
+                border-color: rgba(79, 195, 247, 0.3);
+                box-shadow: 0 8px 0 rgba(79, 195, 247, 0.2);
+            }
+
+            .btn-3d.btn-secondary {
+                background: linear-gradient(145deg, rgba(108, 117, 125, 0.8), rgba(73, 80, 87, 0.6));
+                border-color: rgba(108, 117, 125, 0.3);
+                box-shadow: 0 8px 0 rgba(108, 117, 125, 0.2);
+            }
+
+        /* Text Effects */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 76, 139, 0.5);
+        }
+
+        .navbar-glass {
+            background: linear-gradient(135deg, rgba(8, 10, 31, 0.9), rgba(19, 22, 50, 0.8)) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 76, 139, 0.2);
+            padding: 1rem 0;
+        }
+
+        /* Info Card */
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 76, 139, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+            .info-card:hover {
+                transform: translateY(-5px);
+                border-color: rgba(255, 76, 139, 0.3);
+                background: rgba(255, 255, 255, 0.08);
+            }
+
+        /* Stats Cards */
+        .stats-card {
+            background: linear-gradient(135deg, rgba(19, 22, 50, 0.6), rgba(8, 10, 31, 0.4));
+            border: 1px solid rgba(255, 76, 139, 0.15);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+            .stats-card:hover {
+                transform: translateY(-8px);
+                border-color: rgba(255, 76, 139, 0.3);
+                box-shadow: 0 10px 30px rgba(255, 76, 139, 0.2);
+            }
+
+        /* Badge Styling */
+        .badge {
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            border-radius: 20px;
+            padding: 6px 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 15px rgba(255, 76, 139, 0.3);
+        }
+
+            .badge.bg-success {
+                background: linear-gradient(135deg, var(--success), #00a884);
+            }
+
+            .badge.bg-danger {
+                background: linear-gradient(135deg, var(--danger), #ff2e2e);
+            }
+
+        /* Text Colors */
+        .text-accent {
+            color: var(--accent-secondary) !important;
+        }
+
+        .text-success {
+            color: var(--success) !important;
+        }
+
+        .text-warning {
+            color: var(--warning) !important;
+        }
+
+        .text-info {
+            color: var(--info) !important;
+        }
+
+        .text-primary {
+            color: var(--accent) !important;
+        }
+
+        /* Icons */
+        .fa-user-circle {
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .fa-id-card, .fa-info-circle, .fa-chart-bar {
+            color: var(--accent-secondary);
+        }
+
+        /* Animation */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Back Button */
+        .back-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+            .back-button:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                text-decoration: none;
+                transform: translateX(-5px);
+            }
+
+        /* Detail Items */
+        .detail-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+            .detail-item:last-child {
+                border-bottom: none;
+            }
+
+        .detail-label {
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: white;
+        }
+
+        /* Stats Icons */
+        .stats-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .fa-coffee {
+            background: linear-gradient(135deg, var(--warning), #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fa-utensils {
+            background: linear-gradient(135deg, var(--success), #00a884);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fa-moon {
+            background: linear-gradient(135deg, var(--info), #29b6f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fa-receipt {
+            background: linear-gradient(135deg, var(--accent), #ff4081);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Stats Numbers */
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Back Button -->
+    <div class="container mb-4">
+        <a href="/Members" class="back-button">
+            <i class="fas fa-arrow-left me-2"></i>Back to Members List
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="glass-card">
+            <!-- Header -->
+            <div class="row align-items-center mb-4">
+                <div class="col-md-8">
+                    <h1 class="text-white text-glow mb-3">
+                        <i class="fas fa-user-circle me-2"></i>Member Details
+                    </h1>
+                    <p class="text-muted mb-0">Complete information about the member</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <a href="/Members/Edit/@Model.MemberId" class="btn btn-3d btn-info">
+                        <i class="fas fa-edit me-2"></i>Edit Member
+                    </a>
+                </div>
+            </div>
+
+            <!-- Member Information -->
+            <div class="row">
+                <!-- Basic Information -->
+                <div class="col-md-6 mb-4">
+                    <div class="info-card">
+                        <h4 class="text-accent mb-4">
+                            <i class="fas fa-id-card me-2"></i>Basic Information
+                        </h4>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Roll No:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="detail-value">@Model.RollNo</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Full Name:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="detail-value">@Model.FullName</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Email:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="detail-value">@Model.Email</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Phone:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="detail-value">@Model.Phone</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Membership Details -->
+                <div class="col-md-6 mb-4">
+                    <div class="info-card">
+                        <h4 class="text-accent mb-4">
+                            <i class="fas fa-info-circle me-2"></i>Membership Details
+                        </h4>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Join Date:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="detail-value">@Model.JoinDate.ToString("dd MMMM, yyyy")</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Status:</span>
+                                </div>
+                                <div class="col-7">
+                                    @if (Model.Status != null)
+                                    {
+                                        <span class="badge bg-success">@Model.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not specified</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Active Status:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                                        @(Model.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="row">
+                                <div class="col-5">
+                                    <span class="detail-label">Address:</span>
+                                </div>
+                                <div class="col-7">
+                                    <span class="detail-value">@(string.IsNullOrEmpty(Model.Address) ? "Not provided" : Model.Address)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            @if (ViewBag.MemberStats != null)
+            {
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="info-card">
+                            <h4 class="text-accent mb-4">
+                                <i class="fas fa-chart-bar me-2"></i>Member Statistics
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card">
+                                        <i class="fas fa-coffee stats-icon"></i>
+                                        <h5 class="text-white mb-2">Breakfast</h5>
+                                        <div class="stats-number">@ViewBag.MemberStats.BreakfastCount</div>
+                                        <small class="text-muted">Total meals</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card">
+                                        <i class="fas fa-utensils stats-icon"></i>
+                                        <h5 class="text-white mb-2">Lunch</h5>
+                                        <div class="stats-number">@ViewBag.MemberStats.LunchCount</div>
+                                        <small class="text-muted">Total meals</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card">
+                                        <i class="fas fa-moon stats-icon"></i>
+                                        <h5 class="text-white mb-2">Dinner</h5>
+                                        <div class="stats-number">@ViewBag.MemberStats.DinnerCount</div>
+                                        <small class="text-muted">Total meals</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card">
+                                        <i class="fas fa-receipt stats-icon"></i>
+                                        <h5 class="text-white mb-2">Bills Paid</h5>
+                                        <div class="stats-number">@ViewBag.MemberStats.PaidBills/@ViewBag.MemberStats.TotalBills</div>
+                                        <small class="text-muted">Paid/Total</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="info-card text-center py-5">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <h4 class="text-accent">No Statistics Available</h4>
+                            <p class="text-muted">This member doesn't have any activity statistics yet.</p>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Action Buttons -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="/Members" class="btn btn-3d btn-secondary">
+                            <i class="fas fa-users me-2"></i>View All Members
+                        </a>
+                        <a href="/Members/Edit/@Model.MemberId" class="btn btn-3d btn-info">
+                            <i class="fas fa-edit me-2"></i>Edit Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            console.log("Member Details Page Loaded");
+
+            // Add hover effects to cards
+            $('.info-card, .stats-card').hover(
+                function() {
+                    $(this).css('transform', 'translateY(-8px)');
+                },
+                function() {
+                    $(this).css('transform', 'translateY(0)');
+                }
+            );
+
+            // Animation for stats cards
+            $('.stats-card').each(function(index) {
+                $(this).css('animation-delay', (index * 0.1) + 's');
+            });
+
+            // Print functionality (optional)
+            $('#printBtn').click(function() {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>

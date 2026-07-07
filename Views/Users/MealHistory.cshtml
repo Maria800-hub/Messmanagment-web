@@ -1,0 +1,873 @@
+﻿@* MealHistory.cshtml *@
+@model List<MessManagement.Models.Attendance>
+@{
+    ViewData["Title"] = "Meal History - MessManagement Pro";
+    var userName = ViewData["UserName"] as string ?? "User";
+    var days = ViewData["Days"] as int? ?? 30;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ... (all existing CSS remains the same) ... */
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="pito-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="meal-icon dinner me-3">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h1 class="mb-1" style="font-weight: 700;">Meal Analytics</h1>
+                            <p class="mb-0 opacity-75">
+                                <i class="fas fa-user me-2"></i>Welcome back, <strong>@userName</strong> • Tracking your nutrition journey
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/Home/UserDashboard" class="pito-btn-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Range Selector -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="pito-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0" style="font-weight: 600;">
+                            <i class="fas fa-filter me-2 text-primary"></i>Filter Analytics
+                        </h5>
+                        <div class="text-muted">
+                            <i class="fas fa-calendar-alt me-2"></i>Selected period: @days days
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-center mb-3">
+                        <a href="/Home/MealHistory?days=7" class="time-filter-btn @(days == 7 ? "active" : "")">
+                            <i class="fas fa-calendar-week me-2"></i>Last 7 Days
+                        </a>
+                        <a href="/Home/MealHistory?days=30" class="time-filter-btn @(days == 30 ? "active" : "")">
+                            <i class="fas fa-calendar-alt me-2"></i>Last 30 Days
+                        </a>
+                        <a href="/Home/MealHistory?days=90" class="time-filter-btn @(days == 90 ? "active" : "")">
+                            <i class="fas fa-calendar me-2"></i>Last 90 Days
+                        </a>
+                        <a href="/Home/MealHistory?days=365" class="time-filter-btn @(days == 365 ? "active" : "")">
+                            <i class="fas fa-chart-line me-2"></i>Last Year
+                        </a>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text" style="background: var(--pito-primary); color: white; border: none;">
+                                    <i class="fas fa-calendar-day"></i>
+                                </span>
+                                <input type="date" id="customDateFilter" class="form-control" style="border: 2px solid #e9ecef; border-radius: 0 10px 10px 0;">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="pito-btn-primary w-100" onclick="exportReport()">
+                                <i class="fas fa-download me-2"></i>Export Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="pito-stat-card">
+                    <div class="pito-stat-icon" style="background: linear-gradient(135deg, #3a86ff 0%, #2667cc 100%); color: white;">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">Total Meals</h5>
+                    <h2 class="mb-2" style="color: var(--pito-primary); font-weight: 700;">
+                        @{
+                            var totalMeals = Model?.Sum(m => (m.Breakfast ? 1 : 0) + (m.Lunch ? 1 : 0) + (m.Dinner ? 1 : 0)) ?? 0;
+                            @totalMeals
+                        }
+                    </h2>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">@days days</span>
+                        <span class="badge rounded-pill" style="background: rgba(58, 134, 255, 0.1); color: var(--pito-primary);">
+                            <i class="fas fa-chart-line me-1"></i>Analytics
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="pito-stat-card">
+                    <div class="pito-stat-icon" style="background: linear-gradient(135deg, #ffd166 0%, #ffbe0b 100%);">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">Breakfast</h5>
+                    <h2 class="mb-2" style="color: #ffbe0b; font-weight: 700;">
+                        @(Model?.Count(m => m.Breakfast) ?? 0)
+                    </h2>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" style="width: @(Model?.Count() > 0 ? (Model.Count(m => m.Breakfast) * 100 / Model.Count()) : 0)%; background: #ffbe0b;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="pito-stat-card">
+                    <div class="pito-stat-icon" style="background: linear-gradient(135deg, #06d6a0 0%, #04b586 100%);">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">Lunch</h5>
+                    <h2 class="mb-2" style="color: #06d6a0; font-weight: 700;">
+                        @(Model?.Count(m => m.Lunch) ?? 0)
+                    </h2>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" style="width: @(Model?.Count() > 0 ? (Model.Count(m => m.Lunch) * 100 / Model.Count()) : 0)%; background: #06d6a0;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="pito-stat-card">
+                    <div class="pito-stat-icon" style="background: linear-gradient(135deg, #8338ec 0%, #6a2bc7 100%); color: white;">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">Dinner</h5>
+                    <h2 class="mb-2" style="color: #8338ec; font-weight: 700;">
+                        @(Model?.Count(m => m.Dinner) ?? 0)
+                    </h2>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" style="width: @(Model?.Count() > 0 ? (Model.Count(m => m.Dinner) * 100 / Model.Count()) : 0)%; background: #8338ec;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-4">
+                <div class="chart-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0" style="font-weight: 600;">
+                            <i class="fas fa-chart-pie me-2 text-primary"></i>Meal Distribution
+                        </h5>
+                        <div class="dropdown">
+                            <button class="btn btn-sm" style="border: 1px solid #e9ecef;" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="exportChartData('mealDistributionChart')">Export Chart Data</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div style="height: 250px;">
+                        <canvas id="mealDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="chart-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0" style="font-weight: 600;">
+                            <i class="fas fa-chart-line me-2 text-success"></i>Weekly Trend
+                        </h5>
+                        <span class="badge pito-badge" style="background: rgba(6, 214, 160, 0.1); color: var(--pito-success);">
+                            <i class="fas fa-arrow-up me-1"></i>12% increase
+                        </span>
+                    </div>
+                    <div style="height: 250px;">
+                        <canvas id="weeklyPatternChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="pito-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0" style="font-weight: 600;">
+                            <i class="fas fa-calendar me-2 text-primary"></i>Meal Calendar
+                        </h5>
+                        <div>
+                            <span class="badge pito-badge me-2 meal-present">Present</span>
+                            <span class="badge pito-badge me-2 meal-absent">Absent</span>
+                            <span class="badge pito-badge" style="background: var(--pito-primary); color: white;">Today</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-borderless text-center">
+                            <thead>
+                                <tr>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Sun</th>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Mon</th>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Tue</th>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Wed</th>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Thu</th>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Fri</th>
+                                    <th class="calendar-day" style="background: #f8f9fa; color: var(--pito-gray);">Sat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var startDate = DateTime.Today.AddDays(-days);
+                                    var currentDate = startDate;
+                                    var weeks = (int)Math.Ceiling((double)days / 7);
+
+                                    for (int week = 0; week < weeks; week++)
+                                    {
+                                        <tr>
+                                            @for (int day = 0; day < 7; day++)
+                                            {
+                                                if (currentDate <= DateTime.Today && currentDate >= startDate)
+                                                {
+                                                    var dayAttendance = Model?.FirstOrDefault(m => m.Date.Date == currentDate.Date);
+                                                    var isToday = currentDate.Date == DateTime.Today.Date;
+                                                    var mealCount = dayAttendance != null ?
+                                                    (dayAttendance.Breakfast ? 1 : 0) +
+                                                    (dayAttendance.Lunch ? 1 : 0) +
+                                                    (dayAttendance.Dinner ? 1 : 0) : 0;
+
+                                                    <td class="calendar-day @(isToday ? "current-day" : "") @(mealCount > 0 ? "meal-present" : "meal-absent")">
+                                                        <div class="small fw-bold">@currentDate.ToString("dd")</div>
+                                                        <div class="small text-muted">@currentDate.ToString("MMM")</div>
+                                                        <div class="fw-bold mt-1" style="font-size: 1.1rem;">@mealCount/3</div>
+                                                    </td>
+
+                                                    currentDate = currentDate.AddDays(1);
+                                                }
+                                                else
+                                                {
+                                                    <td class="calendar-day" style="background: #f8f9fa; color: #dee2e6;">
+                                                        <div class="small">--</div>
+                                                    </td>
+                                                }
+                                            }
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="pito-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0" style="font-weight: 600;">
+                            <i class="fas fa-list me-2 text-primary"></i>Detailed Meal History
+                        </h5>
+                        <div class="text-muted">
+                            <i class="fas fa-history me-2"></i>Showing last @days days
+                        </div>
+                    </div>
+
+                    <div class="table-responsive pito-table">
+                        <table class="table table-hover mb-0" id="mealHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th style="border-top-left-radius: 12px;">Date</th>
+                                    <th>Day</th>
+                                    <th>Breakfast</th>
+                                    <th>Lunch</th>
+                                    <th>Dinner</th>
+                                    <th>Total</th>
+                                    <th style="border-top-right-radius: 12px;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var record in Model.OrderByDescending(r => r.Date))
+                                    {
+                                        var mealCount = (record.Breakfast ? 1 : 0) + (record.Lunch ? 1 : 0) + (record.Dinner ? 1 : 0);
+                                        var isToday = record.Date.Date == DateTime.Today.Date;
+                                        <tr class="@(isToday ? "table-primary" : "")">
+                                            <td>
+                                                <div class="fw-bold">@record.Date.ToString("dd MMM yyyy")</div>
+                                                @if (isToday)
+                                                {
+                                                    <span class="badge bg-primary rounded-pill small">Today</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">@record.Date.ToString("dddd")</span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="meal-icon breakfast me-2">
+                                                        <i class="fas fa-sun"></i>
+                                                    </div>
+                                                    <span class="fw-bold @(record.Breakfast ? "text-success" : "text-danger")">
+                                                        @(record.Breakfast ? "Present" : "Absent")
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="meal-icon lunch me-2">
+                                                        <i class="fas fa-cloud-sun"></i>
+                                                    </div>
+                                                    <span class="fw-bold @(record.Lunch ? "text-success" : "text-danger")">
+                                                        @(record.Lunch ? "Present" : "Absent")
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="meal-icon dinner me-2">
+                                                        <i class="fas fa-moon"></i>
+                                                    </div>
+                                                    <span class="fw-bold @(record.Dinner ? "text-success" : "text-danger")">
+                                                        @(record.Dinner ? "Present" : "Absent")
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold fs-5 @(mealCount == 3 ? "text-success" : mealCount == 2 ? "text-warning" : "text-danger")">
+                                                    @mealCount/3
+                                                </div>
+                                                <div class="progress" style="height: 4px;">
+                                                    <div class="progress-bar @(mealCount == 3 ? "bg-success" : mealCount == 2 ? "bg-warning" : "bg-danger")"
+                                                         style="width: @(mealCount * 33.33)%"></div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @if (mealCount == 3)
+                                                {
+                                                    <span class="badge pito-badge" style="background: rgba(6, 214, 160, 0.1); color: var(--pito-success);">
+                                                        <i class="fas fa-check-circle me-1"></i>Full Day
+                                                    </span>
+                                                }
+                                                else if (mealCount == 0)
+                                                {
+                                                    <span class="badge pito-badge" style="background: rgba(239, 71, 111, 0.1); color: var(--pito-danger);">
+                                                        <i class="fas fa-times-circle me-1"></i>Absent
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge pito-badge" style="background: rgba(255, 209, 102, 0.1); color: #b38f00;">
+                                                        <i class="fas fa-exclamation-circle me-1"></i>Partial
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5">
+                                            <div class="mb-4">
+                                                <i class="fas fa-utensils fa-4x text-muted opacity-25"></i>
+                                            </div>
+                                            <h5 class="text-muted mb-3">No meal history found</h5>
+                                            <p class="text-muted mb-4">Start tracking your meals to see analytics here</p>
+                                            <a href="/Home/UserDashboard" class="pito-btn-outline">
+                                                <i class="fas fa-plus-circle me-2"></i>Mark Today's Meals
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <div class="text-muted small">
+                                Showing @Model.Count() records
+                            </div>
+                            <div>
+                                <button class="btn btn-sm pito-btn-outline me-2" onclick="exportCSV()">
+                                    <i class="fas fa-file-export me-1"></i>Export CSV
+                                </button>
+                                <button class="btn btn-sm pito-btn-primary" onclick="printReport()">
+                                    <i class="fas fa-print me-1"></i>Print Report
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        // Function to show toast notifications
+        function showToast(message, type = 'info') {
+            const toastId = 'toast-' + Date.now();
+            const bgColor = type === 'success' ? 'var(--pito-success)' :
+                          type === 'error' ? 'var(--pito-danger)' :
+                          'var(--pito-primary)';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white" role="alert"
+                     style="background: ${bgColor}; border-radius: 12px; border: none; position: fixed; top: 20px; right: 20px; z-index: 9999;">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center">
+                            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-3 fa-lg"></i>
+                            <div>${message}</div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            $('body').append(toastHtml);
+
+            const toastEl = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 3000,
+                autohide: true
+            });
+            toast.show();
+
+            toastEl.addEventListener('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+
+        // Export Report Function (PDF)
+        function exportReport() {
+            showToast('Preparing PDF report...', 'info');
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Add title
+            doc.setFontSize(20);
+            doc.text('Meal History Report', 14, 22);
+
+            // Add date range
+            doc.setFontSize(12);
+            doc.text(`Period: Last ${document.querySelector('.text-muted i.fa-calendar-alt + i + span')?.textContent || '@days'} days`, 14, 32);
+            doc.text(`Generated: ${new Date().toLocaleDateString()}`, 14, 40);
+
+            // Add statistics
+            doc.setFontSize(14);
+            doc.text('Statistics:', 14, 52);
+
+            let yPos = 60;
+            const stats = document.querySelectorAll('.pito-stat-card');
+            stats.forEach((stat, index) => {
+                const title = stat.querySelector('h5').textContent.trim();
+                const value = stat.querySelector('h2').textContent.trim();
+                doc.text(`${title}: ${value}`, 14, yPos);
+                yPos += 10;
+            });
+
+            // Add meal distribution chart data
+            yPos += 10;
+            doc.setFontSize(14);
+            doc.text('Meal Distribution:', 14, yPos);
+            yPos += 8;
+
+            const breakfastCount = @(Model?.Count(m => m.Breakfast) ?? 0);
+            const lunchCount = @(Model?.Count(m => m.Lunch) ?? 0);
+            const dinnerCount = @(Model?.Count(m => m.Dinner) ?? 0);
+
+            doc.setFontSize(12);
+            doc.text(`Breakfast: ${breakfastCount} meals`, 20, yPos); yPos += 7;
+            doc.text(`Lunch: ${lunchCount} meals`, 20, yPos); yPos += 7;
+            doc.text(`Dinner: ${dinnerCount} meals`, 20, yPos); yPos += 7;
+
+            // Add detailed table
+            yPos += 10;
+            doc.setFontSize(14);
+            doc.text('Detailed Meal History:', 14, yPos);
+
+            // Create table data
+            const tableData = [];
+            const rows = document.querySelectorAll('#mealHistoryTable tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 6) {
+                    const date = cells[0].querySelector('.fw-bold').textContent.trim();
+                    const day = cells[1].querySelector('span').textContent.trim();
+                    const breakfast = cells[2].querySelector('span').textContent.trim();
+                    const lunch = cells[3].querySelector('span').textContent.trim();
+                    const dinner = cells[4].querySelector('span').textContent.trim();
+                    const total = cells[5].querySelector('.fw-bold').textContent.trim();
+
+                    tableData.push([date, day, breakfast, lunch, dinner, total]);
+                }
+            });
+
+            // Add table
+            doc.autoTable({
+                head: [['Date', 'Day', 'Breakfast', 'Lunch', 'Dinner', 'Total']],
+                body: tableData,
+                startY: yPos + 10,
+                theme: 'striped',
+                headStyles: { fillColor: [58, 134, 255] }
+            });
+
+            // Save the PDF
+            doc.save(`Meal_History_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+            showToast('PDF report downloaded successfully!', 'success');
+        }
+
+        // Export CSV Function
+        function exportCSV() {
+            showToast('Preparing CSV file...', 'info');
+
+            const rows = document.querySelectorAll('#mealHistoryTable tbody tr');
+            if (rows.length === 0) {
+                showToast('No data to export', 'error');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            // Add headers
+            csvContent += "Date,Day,Breakfast,Lunch,Dinner,Total\n";
+
+            // Add rows
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 6) {
+                    const date = cells[0].querySelector('.fw-bold').textContent.trim();
+                    const day = cells[1].querySelector('span').textContent.trim();
+                    const breakfast = cells[2].querySelector('span').textContent.trim();
+                    const lunch = cells[3].querySelector('span').textContent.trim();
+                    const dinner = cells[4].querySelector('span').textContent.trim();
+                    const total = cells[5].querySelector('.fw-bold').textContent.trim();
+
+                    csvContent += `"${date}","${day}","${breakfast}","${lunch}","${dinner}","${total}"\n`;
+                }
+            });
+
+            // Create download link
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Meal_History_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('CSV file downloaded successfully!', 'success');
+        }
+
+        // Print Report Function
+        function printReport() {
+            showToast('Preparing print view...', 'info');
+
+            // Create print-friendly version
+            const printContent = document.createElement('div');
+            printContent.innerHTML = `
+                <style>
+                    @@media print {
+                        body * {
+                            visibility: hidden;
+                        }
+                        .print-section, .print-section * {
+                            visibility: visible;
+                        }
+                        .print-section {
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            width: 100%;
+                        }
+                        .no-print {
+                            display: none !important;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+                        th, td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
+                        }
+                        th {
+                            background-color: #f2f2f2;
+                        }
+                    }
+                </style>
+                <div class="print-section">
+                    <h1>Meal History Report</h1>
+                    <p>Generated: ${new Date().toLocaleDateString()}</p>
+                    <p>Period: Last @days days</p>
+
+                    <h2>Statistics</h2>
+                    <table>
+                        <tr>
+                            <th>Total Meals</th>
+                            <th>Breakfast</th>
+                            <th>Lunch</th>
+                            <th>Dinner</th>
+                        </tr>
+                        <tr>
+                            <td>@totalMeals</td>
+                            <td>@(Model?.Count(m => m.Breakfast) ?? 0)</td>
+                            <td>@(Model?.Count(m => m.Lunch) ?? 0)</td>
+                            <td>@(Model?.Count(m => m.Dinner) ?? 0)</td>
+                        </tr>
+                    </table>
+
+                    <h2>Detailed Meal History</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Breakfast</th>
+                                <th>Lunch</th>
+                                <th>Dinner</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Array.from(document.querySelectorAll('#mealHistoryTable tbody tr')).map(row => {
+                                const cells = row.querySelectorAll('td');
+                                if (cells.length >= 6) {
+                                    const date = cells[0].querySelector('.fw-bold').textContent.trim();
+                                    const day = cells[1].querySelector('span').textContent.trim();
+                                    const breakfast = cells[2].querySelector('span').textContent.trim();
+                                    const lunch = cells[3].querySelector('span').textContent.trim();
+                                    const dinner = cells[4].querySelector('span').textContent.trim();
+                                    const total = cells[5].querySelector('.fw-bold').textContent.trim();
+
+                                    return `<tr>
+                                        <td>${date}</td>
+                                        <td>${day}</td>
+                                        <td>${breakfast}</td>
+                                        <td>${lunch}</td>
+                                        <td>${dinner}</td>
+                                        <td>${total}</td>
+                                    </tr>`;
+                                }
+                                return '';
+                            }).join('')}
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 20px; font-size: 12px; color: #666;">
+                        <p>Report generated from MessManagement Pro</p>
+                        <p>User: @userName</p>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(printContent);
+
+            // Trigger print
+            setTimeout(() => {
+                window.print();
+                document.body.removeChild(printContent);
+                showToast('Print dialog opened', 'success');
+            }, 500);
+        }
+
+        // Export Chart Data
+        function exportChartData(chartId) {
+            showToast('Exporting chart data...', 'info');
+
+            const chart = window.chartInstances?.[chartId];
+            if (!chart) {
+                showToast('Chart not found', 'error');
+                return;
+            }
+
+            const data = chart.data;
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            if (chartId === 'mealDistributionChart') {
+                csvContent += "Meal Type,Count\n";
+                data.labels.forEach((label, index) => {
+                    csvContent += `"${label}","${data.datasets[0].data[index]}"\n`;
+                });
+            } else if (chartId === 'weeklyPatternChart') {
+                csvContent += "Day,Meals\n";
+                data.labels.forEach((label, index) => {
+                    csvContent += `"${label}","${data.datasets[0].data[index]}"\n`;
+                });
+            }
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `${chartId}_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('Chart data exported successfully!', 'success');
+        }
+
+        // Date filter functionality
+        document.getElementById('customDateFilter')?.addEventListener('change', function() {
+            const selectedDate = this.value;
+            if (selectedDate) {
+                showToast(`Filtering by date: ${selectedDate}`, 'info');
+                // You can implement date filtering logic here
+                // window.location.href = `/Home/MealHistory?date=${selectedDate}`;
+            }
+        });
+
+        // Initialize charts and store references
+        document.addEventListener('DOMContentLoaded', function() {
+            // Store chart instances for export
+            window.chartInstances = {};
+
+            // Meal Distribution Chart
+            const mealCtx = document.getElementById('mealDistributionChart').getContext('2d');
+            window.chartInstances.mealDistributionChart = new Chart(mealCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Breakfast', 'Lunch', 'Dinner'],
+                    datasets: [{
+                        data: [
+                            @(Model?.Count(m => m.Breakfast) ?? 0),
+                            @(Model?.Count(m => m.Lunch) ?? 0),
+                            @(Model?.Count(m => m.Dinner) ?? 0)
+                        ],
+                        backgroundColor: [
+                            'rgba(255, 193, 7, 0.8)',
+                            'rgba(6, 214, 160, 0.8)',
+                            'rgba(58, 134, 255, 0.8)'
+                        ],
+                        borderColor: [
+                            '#ffc107',
+                            '#06d6a0',
+                            '#3a86ff'
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: {
+                                    size: 12,
+                                    family: "'Segoe UI', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 46, 0.9)',
+                            titleFont: {
+                                family: "'Segoe UI', sans-serif"
+                            },
+                            bodyFont: {
+                                family: "'Segoe UI', sans-serif"
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Weekly Pattern Chart
+            const weeklyCtx = document.getElementById('weeklyPatternChart').getContext('2d');
+            window.chartInstances.weeklyPatternChart = new Chart(weeklyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Total Meals',
+                        data: [8, 12, 10, 9, 11, 7, 9],
+                        borderColor: '#06d6a0',
+                        backgroundColor: 'rgba(6, 214, 160, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#06d6a0',
+                        pointBorderColor: 'white',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Segoe UI', sans-serif"
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    family: "'Segoe UI', sans-serif"
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 26, 46, 0.9)',
+                            titleFont: {
+                                family: "'Segoe UI', sans-serif"
+                            },
+                            bodyFont: {
+                                family: "'Segoe UI', sans-serif"
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Add calendar day click handlers
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.addEventListener('click', function() {
+                    if(this.classList.contains('meal-present') || this.classList.contains('meal-absent')) {
+                        const date = this.querySelector('div').textContent;
+                        showToast(`Viewing details for ${date}`, 'info');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

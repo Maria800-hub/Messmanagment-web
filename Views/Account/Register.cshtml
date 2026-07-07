@@ -1,0 +1,76 @@
+﻿@model MessManagement.Models.RegisterModel
+@{
+    ViewData["Title"] = "Register - MessManagement Pro";
+}
+
+<div class="d-flex align-items-center justify-content-center min-vh-100" style="background-color:#E9F1FA;">
+    <div class="card shadow-sm rounded-3 border-0" style="max-width:450px; width:100%;">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-plus fa-3x mb-3" style="color:#00ABE4;"></i>
+                <h2 class="fw-bold text-dark">Join Our Platform</h2>
+                <p class="text-muted">Create your professional account</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div><i class="fas fa-exclamation-triangle me-2"></i>@error.ErrorMessage</div>
+                    }
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <form asp-action="Register" method="post" id="registerForm">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Full Name</label>
+                    <input asp-for="FullName" class="form-control rounded-2 border" style="border-color:#E9F1FA;" placeholder="Enter your full name" required />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Username</label>
+                    <input asp-for="Username" class="form-control rounded-2 border" style="border-color:#E9F1FA;" placeholder="Choose a username" required />
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Email</label>
+                    <input asp-for="Email" type="email" class="form-control rounded-2 border" style="border-color:#E9F1FA;" placeholder="Enter your email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Password</label>
+                    <input asp-for="Password" type="password" class="form-control rounded-2 border" style="border-color:#E9F1FA;" placeholder="Create a strong password" required />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-dark">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control rounded-2 border" style="border-color:#E9F1FA;" placeholder="Confirm your password" required />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn rounded-2 fw-semibold" style="background-color:#00ABE4; color:#FFFFFF;">
+                        <i class="fas fa-rocket me-2"></i>Create Account
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-3">
+                <p class="text-muted mb-0">
+                    Already have an account?
+                    <a asp-action="Login" class="fw-bold" style="color:#00ABE4; text-decoration:none;">
+                        <i class="fas fa-sign-in-alt me-1"></i>Sign In
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,334 @@
+﻿@model MessManagement.Models.MemberViewModel
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Member - Mess System</title>
+
+    <!-- Bootstrap & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #080A1F;
+            --secondary: #131632;
+            --accent: #FF4C8B;
+            --accent-secondary: #00D4FF;
+            --light: #F0F5FF;
+            --dark: #080A1F;
+            --success: #00C896;
+            --warning: #FFB74D;
+            --info: #4FC3F7;
+            --danger: #FF5252;
+        }
+
+        body {
+            background: linear-gradient(135deg, #080A1F 0%, #131632 100%);
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(19, 22, 50, 0.7) 0%, rgba(8, 10, 31, 0.5) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 76, 139, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+            .glass-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            }
+
+        .btn-3d {
+            background: linear-gradient(145deg, rgba(255, 76, 139, 0.15), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 0 rgba(255, 76, 139, 0.2), 0 15px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+            color: white;
+            padding: 12px 24px;
+            margin: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+        }
+
+            .btn-3d:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 0 rgba(255, 76, 139, 0.2), 0 20px 40px rgba(0, 0, 0, 0.5);
+                color: white;
+            }
+
+            .btn-3d.btn-success {
+                background: linear-gradient(145deg, rgba(0, 200, 150, 0.8), rgba(0, 150, 136, 0.6));
+                border-color: rgba(0, 200, 150, 0.3);
+                box-shadow: 0 8px 0 rgba(0, 200, 150, 0.2);
+            }
+
+            .btn-3d.btn-secondary {
+                background: linear-gradient(145deg, rgba(108, 117, 125, 0.8), rgba(73, 80, 87, 0.6));
+                border-color: rgba(108, 117, 125, 0.3);
+                box-shadow: 0 8px 0 rgba(108, 117, 125, 0.2);
+            }
+
+        .form-control-3d {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 15px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+            .form-control-3d:focus {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: var(--accent-secondary);
+                box-shadow: 0 0 0 0.2rem rgba(0, 212, 255, 0.25);
+                color: white;
+                outline: none;
+            }
+
+            .form-control-3d[readonly] {
+                background: rgba(255, 255, 255, 0.03);
+                border-color: rgba(255, 255, 255, 0.1);
+                cursor: not-allowed;
+            }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 76, 139, 0.5);
+        }
+
+        .form-label {
+            color: var(--accent-secondary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .text-muted {
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 0.85rem;
+        }
+
+        .alert-message {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-success {
+            background: rgba(0, 200, 150, 0.2);
+            border: 1px solid rgba(0, 200, 150, 0.3);
+            color: #a8fff0;
+        }
+
+        .alert-danger {
+            background: rgba(255, 82, 82, 0.2);
+            border: 1px solid rgba(255, 82, 82, 0.3);
+            color: #ffb8b8;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--accent);
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+            .back-button:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                text-decoration: none;
+            }
+    </style>
+</head>
+<body>
+    <!-- Back Button -->
+    <div class="container">
+        <a href="/Members" class="back-button">
+            <i class="fas fa-arrow-left me-2"></i>Back to Members
+        </a>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="container">
+        <div class="glass-card">
+            <h1 class="text-white text-glow mb-4">
+                <i class="fas fa-edit me-2" style="color: var(--accent-secondary);"></i>Edit Member
+            </h1>
+
+            <!-- Display Messages -->
+            @if (ViewData.ModelState.IsValid == false)
+            {
+                <div class="alert-message alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Please correct the errors below.
+                </div>
+            }
+
+            <!-- FIXED: Using proper form action and method -->
+            <form asp-action="Edit" asp-controller="Members" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="MemberId" />
+                <input type="hidden" asp-for="UserId" />
+                <input type="hidden" asp-for="FullName" />
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" asp-for="JoinDate" />
+                <input type="hidden" asp-for="IsActive" />
+
+                <div class="row">
+                    <!-- Roll Number -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required" asp-for="RollNo"></label>
+                        <input asp-for="RollNo" class="form-control-3d" required
+                               maxlength="20" placeholder="Enter roll number">
+                        <span asp-validation-for="RollNo" class="text-danger"></span>
+                        <small class="text-muted">Unique identifier for the member</small>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" asp-for="Phone"></label>
+                        <input asp-for="Phone" class="form-control-3d"
+                               maxlength="15" placeholder="Enter phone number">
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                        <small class="text-muted">Contact number (optional)</small>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="col-12 mb-3">
+                        <label class="form-label" asp-for="Address"></label>
+                        <textarea asp-for="Address" class="form-control-3d" rows="3"
+                                  placeholder="Enter complete address"></textarea>
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                        <small class="text-muted">Current residential address</small>
+                    </div>
+
+                    <!-- Readonly Display Fields -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control-3d" value="@Model.FullName" readonly>
+                        <small class="text-muted">Full name can only be changed in User profile</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control-3d" value="@Model.Email" readonly>
+                        <small class="text-muted">Email can only be changed in User profile</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Join Date</label>
+                        <input type="text" class="form-control-3d" value="@Model.JoinDate.ToString("dd/MM/yyyy")" readonly>
+                        <small class="text-muted">Member since</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Status</label>
+                        <input type="text" class="form-control-3d"
+                               value="@(Model.IsActive ? "Active" : "Inactive")"
+                               readonly style="color: @(Model.IsActive ? "var(--success)" : "var(--danger)");">
+                        <small class="text-muted">Current member status</small>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-3d btn-success flex-grow-1">
+                        <i class="fas fa-save me-2"></i>Update Member
+                    </button>
+                    <a href="/Members" class="btn btn-3d btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Validation Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Form submission handling
+            $('form').on('submit', function(e) {
+                // Check if form is valid
+                if (!$(this).valid()) {
+                    return false;
+                }
+
+                // Show loading state
+                const submitBtn = $('button[type="submit"]');
+                const originalText = submitBtn.html();
+                submitBtn.html('<i class="fas fa-spinner fa-spin me-2"></i>Updating...');
+                submitBtn.prop('disabled', true);
+
+                // Allow form to submit
+                return true;
+            });
+
+            // Reset button state if validation fails
+            $('form').on('invalid-form.validate', function() {
+                $('button[type="submit"]').html('<i class="fas fa-save me-2"></i>Update Member');
+                $('button[type="submit"]').prop('disabled', false);
+            });
+
+            // Phone number formatting
+            $('input[name="Phone"]').on('input', function() {
+                let value = $(this).val().replace(/\D/g, '');
+                if (value.length > 11) value = value.substring(0, 11);
+                $(this).val(value);
+            });
+
+            // Debug: Log form data on submit
+            $('form').submit(function() {
+                console.log('Form submitting with data:', {
+                    MemberId: $('input[name="MemberId"]').val(),
+                    RollNo: $('input[name="RollNo"]').val(),
+                    Phone: $('input[name="Phone"]').val(),
+                    Address: $('textarea[name="Address"]').val()
+                });
+            });
+        });
+    </script>
+</body>
+</html>

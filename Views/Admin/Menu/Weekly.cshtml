@@ -1,0 +1,98 @@
+﻿@model Dictionary<string, List<MenuItem>>
+@{
+    ViewData["Title"] = "Weekly Menu";
+    var daysOfWeek = ViewData["DaysOfWeek"] as List<string> ?? new List<string>();
+}
+
+<div class="container">
+    <h2>Weekly Menu</h2>
+
+    <div class="mb-3">
+        <a asp-action="GenerateWeekly" class="btn btn-warning">Generate New Weekly Menu</a>
+        <a asp-action="Index" class="btn btn-secondary">Back to Menu List</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row">
+        @foreach (var day in daysOfWeek)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">@day</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.ContainsKey(day) && Model[day].Any())
+                        {
+                            <div class="mb-3">
+                                <h6>Breakfast</h6>
+                                @{
+                                    var breakfast = Model[day].FirstOrDefault(m => m.Type == "Breakfast");
+                                }
+                                @if (breakfast != null)
+                                {
+                                    <div class="d-flex justify-content-between">
+                                        <span>@breakfast.Name</span>
+                                        <span class="fw-bold">₹@breakfast.Price</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No breakfast item</span>
+                                }
+                            </div>
+
+                            <div class="mb-3">
+                                <h6>Lunch</h6>
+                                @{
+                                    var lunch = Model[day].FirstOrDefault(m => m.Type == "Lunch");
+                                }
+                                @if (lunch != null)
+                                {
+                                    <div class="d-flex justify-content-between">
+                                        <span>@lunch.Name</span>
+                                        <span class="fw-bold">₹@lunch.Price</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No lunch item</span>
+                                }
+                            </div>
+
+                            <div>
+                                <h6>Dinner</h6>
+                                @{
+                                    var dinner = Model[day].FirstOrDefault(m => m.Type == "Dinner");
+                                }
+                                @if (dinner != null)
+                                {
+                                    <div class="d-flex justify-content-between">
+                                        <span>@dinner.Name</span>
+                                        <span class="fw-bold">₹@dinner.Price</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No dinner item</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No menu items scheduled for this day.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

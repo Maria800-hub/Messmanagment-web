@@ -1,0 +1,348 @@
+﻿@model MessManagement.Models.MemberViewModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add New Member - Mess System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #080A1F;
+            --secondary: #131632;
+            --accent: #FF4C8B;
+            --accent-secondary: #00D4FF;
+            --light: #F0F5FF;
+            --dark: #080A1F;
+            --success: #00C896;
+            --warning: #FFB74D;
+            --danger: #FF5252;
+        }
+
+        body {
+            background: linear-gradient(135deg, #080A1F 0%, #131632 100%);
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Background System */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .bg-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+            .bg-slide.active {
+                opacity: 1;
+                background: radial-gradient(circle at 20% 50%, rgba(255, 76, 139, 0.1) 0%, rgba(0, 212, 255, 0.05) 25%, rgba(8, 10, 31, 1) 70%);
+            }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 10, 31, 0.85);
+            z-index: -1;
+        }
+
+        /* Glass Morphism Cards */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(19, 22, 50, 0.7) 0%, rgba(8, 10, 31, 0.5) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 76, 139, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Form Styling */
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            color: white;
+            border-radius: 10px;
+            padding: 12px 15px;
+        }
+
+            .form-control:focus {
+                background: rgba(255, 255, 255, 0.1);
+                border-color: var(--accent);
+                box-shadow: 0 0 0 0.25rem rgba(255, 76, 139, 0.25);
+                color: white;
+            }
+
+        .form-label {
+            color: var(--accent-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23FF4C8B' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+
+        /* 3D Buttons */
+        .btn-3d {
+            background: linear-gradient(145deg, rgba(255, 76, 139, 0.15), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 0 rgba(255, 76, 139, 0.2), 0 15px 30px rgba(0, 0, 0, 0.4);
+            color: white;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+            .btn-3d:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 0 rgba(255, 76, 139, 0.2), 0 20px 40px rgba(0, 0, 0, 0.5);
+                color: white;
+            }
+
+        .btn-cancel {
+            background: linear-gradient(145deg, rgba(255, 82, 82, 0.15), rgba(244, 67, 54, 0.1));
+            border-color: rgba(255, 82, 82, 0.3);
+            box-shadow: 0 8px 0 rgba(255, 82, 82, 0.2);
+        }
+
+        /* Alert Messages */
+        .alert {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .alert-success {
+            background: rgba(0, 200, 150, 0.15);
+            border-color: rgba(0, 200, 150, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255, 82, 82, 0.15);
+            border-color: rgba(255, 82, 82, 0.3);
+        }
+
+        /* Navigation */
+        .navbar-glass {
+            background: linear-gradient(135deg, rgba(8, 10, 31, 0.9), rgba(19, 22, 50, 0.8)) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 76, 139, 0.2);
+            padding: 1rem 0;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .glass-card {
+                padding: 1.5rem;
+                margin-top: 1rem;
+            }
+
+            .btn-3d {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background System -->
+    <div class="bg-slideshow">
+        <div class="bg-slide active"></div>
+        <div class="bg-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-glass">
+        <div class="container">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                <i class="fas fa-utensils me-2" style="color: var(--accent);"></i>Mess Management System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white" href="/Home/AdminDashboard">
+                    <i class="fas fa-tachometer-alt me-1" style="color: var(--accent-secondary);"></i>Dashboard
+                </a>
+                <a class="nav-link text-white" href="/Members">
+                    <i class="fas fa-users me-1" style="color: var(--accent);"></i>All Members
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Header -->
+                <div class="glass-card text-center">
+                    <h1 class="text-white mb-3">
+                        <i class="fas fa-user-plus me-2" style="color: var(--accent);"></i>Add New Member
+                    </h1>
+                    <p class="text-light mb-0" style="color: var(--accent-secondary) !important;">
+                        Fill in the details below to register a new member
+                    </p>
+                </div>
+
+                <!-- Form Card -->
+                <div class="glass-card mt-4">
+                    <!-- Alert Messages -->
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="AddMember" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- User Selection -->
+                            <div class="col-md-12 mb-4">
+                                <label class="form-label">
+                                    <i class="fas fa-user me-2"></i>Select User
+                                </label>
+                                <select asp-for="UserId" class="form-control" required>
+                                    <option value="">-- Select User --</option>
+                                    @if (ViewBag.AvailableUsers != null)
+                                    {
+                                        foreach (var user in ViewBag.AvailableUsers)
+                                        {
+                                            <option value="@user.UserId">@user.FullName (@user.Email)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="UserId" class="text-danger"></span>
+                                <small class="form-text" style="color: var(--accent-secondary);">
+                                    <i class="fas fa-info-circle me-1"></i> Only active users without existing member accounts are shown
+                                </small>
+                            </div>
+
+                            <!-- Roll Number -->
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">
+                                    <i class="fas fa-id-card me-2"></i>Roll Number
+                                </label>
+                                <input asp-for="RollNo" class="form-control" placeholder="Enter roll number" required />
+                                <span asp-validation-for="RollNo" class="text-danger"></span>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <input asp-for="Phone" class="form-control" placeholder="Enter phone number" required />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="col-12 mb-4">
+                                <label class="form-label">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Address
+                                </label>
+                                <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter full address"></textarea>
+                                <span asp-validation-for="Address" class="text-danger"></span>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="col-12 mt-4">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/Members" class="btn btn-3d btn-cancel">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-3d">
+                                        <i class="fas fa-save me-2"></i>Add Member
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Background slideshow
+        function changeBackground() {
+            const slides = document.querySelectorAll('.bg-slide');
+            let current = 0;
+
+            setInterval(() => {
+                slides[current].classList.remove('active');
+                current = (current + 1) % slides.length;
+                slides[current].classList.add('active');
+            }, 5000);
+        }
+
+        // Initialize when page loads
+        $(document).ready(function() {
+            changeBackground();
+
+            // Form validation
+            $('form').submit(function(e) {
+                let isValid = true;
+
+                // Check required fields
+                $('[required]').each(function() {
+                    if ($(this).val() === '') {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
+            });
+
+            // Remove invalid class on input
+            $('input, select, textarea').on('input change', function() {
+                $(this).removeClass('is-invalid');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,499 @@
+﻿@model IEnumerable<MessManagement.Models.MemberViewModel>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Members Management - Mess System</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #080A1F; /* PitoAgency Dark Blue */
+            --secondary: #131632; /* Slightly lighter dark blue */
+            --accent: #FF4C8B; /* PitoAgency Pink */
+            --accent-secondary: #00D4FF; /* PitoAgency Cyan */
+            --light: #F0F5FF; /* Light blue-white */
+            --dark: #080A1F;
+            --success: #00C896; /* Teal green */
+            --warning: #FFB74D; /* Amber */
+            --info: #4FC3F7; /* Light blue */
+            --danger: #FF5252; /* Red */
+        }
+
+        body {
+            background: linear-gradient(135deg, #080A1F 0%, #131632 100%);
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background System */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .bg-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+            .bg-slide.active {
+                opacity: 1;
+                background: radial-gradient(circle at 20% 50%, rgba(255, 76, 139, 0.1) 0%, rgba(0, 212, 255, 0.05) 25%, rgba(8, 10, 31, 1) 70%);
+            }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 10, 31, 0.85);
+            z-index: -1;
+        }
+
+        /* Glass Morphism Cards */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(19, 22, 50, 0.7) 0%, rgba(8, 10, 31, 0.5) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 76, 139, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .glass-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            }
+
+        /* 3D Buttons */
+        .btn-3d {
+            background: linear-gradient(145deg, rgba(255, 76, 139, 0.15), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 0 rgba(255, 76, 139, 0.2), 0 15px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 100px;
+        }
+
+            .btn-3d::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                transition: left 0.5s;
+            }
+
+            .btn-3d:hover::before {
+                left: 100%;
+            }
+
+            .btn-3d:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 0 rgba(255, 76, 139, 0.2), 0 20px 40px rgba(0, 0, 0, 0.5);
+                color: white;
+                text-decoration: none;
+            }
+
+            .btn-3d.btn-edit {
+                background: linear-gradient(145deg, rgba(79, 195, 247, 0.8), rgba(41, 182, 246, 0.6));
+                border-color: rgba(79, 195, 247, 0.3);
+                box-shadow: 0 8px 0 rgba(79, 195, 247, 0.2);
+            }
+
+            .btn-3d.btn-delete {
+                background: linear-gradient(145deg, rgba(255, 82, 82, 0.8), rgba(244, 67, 54, 0.6));
+                border-color: rgba(255, 82, 82, 0.3);
+                box-shadow: 0 8px 0 rgba(255, 82, 82, 0.2);
+            }
+
+        /* Form Controls */
+        .form-control-3d {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 76, 139, 0.3);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 15px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+            .form-control-3d::placeholder {
+                color: rgba(255, 255, 255, 0.5);
+            }
+
+            .form-control-3d:focus {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: var(--accent-secondary);
+                box-shadow: 0 0 0 0.2rem rgba(0, 212, 255, 0.25);
+                color: white;
+            }
+
+        /* Text Effects */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 76, 139, 0.5);
+        }
+
+        .text-accent {
+            color: var(--accent) !important;
+        }
+
+        .text-accent-secondary {
+            color: var(--accent-secondary) !important;
+        }
+
+        /* Card Hover Effects */
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+            .card-hover:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+                border-color: rgba(255, 76, 139, 0.4);
+            }
+
+        /* Table Styling */
+        .table-dark {
+            background: rgba(19, 22, 50, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 76, 139, 0.2);
+        }
+
+            .table-dark th {
+                background: linear-gradient(135deg, rgba(255, 76, 139, 0.15), rgba(0, 212, 255, 0.1));
+                border: none;
+                padding: 18px 15px;
+                font-weight: 600;
+                color: var(--light);
+                text-transform: uppercase;
+                font-size: 0.9rem;
+                letter-spacing: 0.5px;
+            }
+
+            .table-dark td {
+                background: rgba(255, 255, 255, 0.03);
+                border: none;
+                padding: 18px 15px;
+                vertical-align: middle;
+                color: var(--light);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+        .table-hover tbody tr:hover td {
+            background: rgba(255, 76, 139, 0.1);
+        }
+
+        /* Navigation */
+        .navbar-glass {
+            background: linear-gradient(135deg, rgba(8, 10, 31, 0.9), rgba(19, 22, 50, 0.8)) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 76, 139, 0.2);
+            padding: 1rem 0;
+        }
+
+        /* Badge Styling */
+        .badge {
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 76, 139, 0.3);
+        }
+
+        /* Icons */
+        .fa-users, .fa-user-check, .fa-calendar-day, .fa-chart-line {
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .glass-card {
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .btn-3d {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+                min-width: 80px;
+            }
+
+            .table-responsive {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Animation */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Stats Cards Special */
+        .stats-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+            .stats-card::after {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(255, 76, 139, 0.1) 0%, transparent 70%);
+                transform: rotate(30deg);
+            }
+
+        /* Action Buttons Container */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Form styling for delete button */
+        td form {
+            margin: 0;
+            display: inline;
+        }
+
+            td form button {
+                margin: 0;
+            }
+    </style>
+</head>
+<body>
+    <!-- Background System -->
+    <div class="bg-slideshow">
+        <div class="bg-slide active"></div>
+        <div class="bg-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-glass">
+        <div class="container">
+            <a class="navbar-brand text-white fw-bold" href="#">
+                <i class="fas fa-utensils me-2" style="color: var(--accent);"></i>Mess Management System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white" href="/Home/AdminDashboard">
+                    <i class="fas fa-tachometer-alt me-1" style="color: var(--accent-secondary);"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <!-- Header Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="glass-card mt-4">
+                    <div class="row align-items-center">
+                        <div class="col-12">
+                            <h1 class="text-white text-glow">
+                                <i class="fas fa-users me-3" style="background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>Members Management
+                            </h1>
+                            <p class="text-light mb-0" style="color: var(--accent-secondary) !important;">Manage all hostel members and their details</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mt-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="glass-card card-hover text-center py-4 stats-card">
+                    <i class="fas fa-users fa-3x mb-3"></i>
+                    <h4 class="text-white">Total Members</h4>
+                    <h2 class="text-accent">@Model.Count()</h2>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="glass-card card-hover text-center py-4 stats-card">
+                    <i class="fas fa-user-check fa-3x mb-3"></i>
+                    <h4 class="text-white">Active Members</h4>
+                    <h2 class="text-success">@Model.Count(m => m.IsActive)</h2>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="glass-card card-hover text-center py-4 stats-card">
+                    <i class="fas fa-calendar-day fa-3x mb-3"></i>
+                    <h4 class="text-white">Joined This Month</h4>
+                    <h2 class="text-warning">@Model.Count(m => m.JoinDate.Month == DateTime.Now.Month)</h2>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="glass-card card-hover text-center py-4 stats-card">
+                    <i class="fas fa-chart-line fa-3x mb-3"></i>
+                    <h4 class="text-white">Growth</h4>
+                    <h2 class="text-info">+12%</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Table -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-id-card me-1" style="color: var(--accent);"></i>Roll No</th>
+                                    <th><i class="fas fa-user me-1" style="color: var(--accent-secondary);"></i>Full Name</th>
+                                    <th><i class="fas fa-phone me-1" style="color: var(--success);"></i>Phone</th>
+                                    <th><i class="fas fa-calendar me-1" style="color: var(--warning);"></i>Join Date</th>
+                                    <th><i class="fas fa-map-marker me-1" style="color: var(--danger);"></i>Address</th>
+                                    <th><i class="fas fa-cogs me-1" style="color: var(--accent);"></i>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge">@member.RollNo</span>
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-user-circle me-2" style="color: var(--accent-secondary);"></i>
+                                            @member.FullName
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-phone me-2" style="color: var(--success);"></i>
+                                            @member.Phone
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-calendar me-2" style="color: var(--warning);"></i>
+                                            @member.JoinDate.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-map-marker-alt me-2" style="color: var(--danger);"></i>
+                                            @(member.Address?.Length > 30 ? member.Address.Substring(0, 30) + "..." : member.Address)
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <!-- Edit Button with Text -->
+                                                <a href="/Members/Edit/@member.MemberId" class="btn btn-3d btn-edit">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </a>
+
+                                                <!-- Delete Button with Text -->
+                                                <form asp-action="Delete" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@member.MemberId" />
+                                                    <button type="submit" class="btn btn-3d btn-delete"
+                                                            onclick="return confirm('Are you sure you want to delete this member?')">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Background slideshow
+        function changeBackground() {
+            const slides = document.querySelectorAll('.bg-slide');
+            let current = 0;
+
+            setInterval(() => {
+                slides[current].classList.remove('active');
+                current = (current + 1) % slides.length;
+                slides[current].classList.add('active');
+            }, 5000);
+        }
+
+        // Initialize when page loads
+        $(document).ready(function() {
+            changeBackground();
+
+            // Add hover effect to table rows
+            $('.table-hover tbody tr').hover(
+                function() {
+                    $(this).css('transform', 'scale(1.005)');
+                },
+                function() {
+                    $(this).css('transform', 'scale(1)');
+                }
+            );
+
+            // Check if edit links are working
+            $('.btn-edit').on('click', function(e) {
+                console.log('Edit link clicked:', $(this).attr('href'));
+            });
+        });
+    </script>
+</body>
+</html>
